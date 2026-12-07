@@ -1,0 +1,11 @@
+/* Extras for LeadForm.jsx / OptInForm.jsx. Base field styles are .form in global.css */
+.lead-form { position: relative; }
+.lead-form__submit:disabled { opacity: 0.7; cursor: wait; transform: none; }
+.lead-form input[aria-invalid='true'], .lead-form textarea[aria-invalid='true'] { border-color: #c0392b; background: #fff8f7; }
+.lead-form__err { color: #9b2c22; font-size: 0.82rem; font-weight: 600; }
+.lead-form__alert { margin: 0; padding: 0.8rem 1rem; border-radius: 12px; background: #fdecea; color: #9b2c22; font-size: 0.92rem; font-weight: 600; }
+.lead-form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.consent { display: flex !important; grid-template-columns: none; gap: 0.75rem !important; align-items: flex-start; padding: 1rem; border: 1.5px solid var(--line); border-radius: 14px; background: #fbfcfe; font-weight: 500 !important; font-size: 0.85rem !important; line-height: 1.5; color: var(--ink) !important; cursor: pointer; }
+.consent input { width: 20px !important; height: 20px; flex: none; margin-top: 2px; accent-color: var(--blue); }
+.consent strong { display: block; font-size: 0.92rem; color: var(--navy); margin-bottom: 0.2rem; }

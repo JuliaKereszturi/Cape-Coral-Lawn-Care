@@ -1,0 +1,29 @@
+---
+// Static paginated archives: /blog/page/2/, /blog/page/3/ … (12 posts each, SOP §6.2).
+// Page 1 is /blog/ itself, so it is skipped here.
+import MainLayout from '../../../layouts/MainLayout.astro';
+import BlogArchive from '../../../components/blog/BlogArchive.astro';
+import { getPosts, getCategories, PER_PAGE } from '../../../lib/posts.js';
+
+export async function getStaticPaths({ paginate }) {
+  const posts = await getPosts();
+  return paginate(posts, { pageSize: PER_PAGE }).filter((p) => p.props.page.currentPage > 1);
+}
+
+const { page } = Astro.props;
+const categories = await getCategories();
+---
+
+<MainLayout
+  title={`Blog - Page ${page.currentPage}`}
+  description={`Page ${page.currentPage} of our lawn care tips for Cape Coral and Southwest Florida homeowners.`}
+>
+  <BlogArchive
+    posts={page.data}
+    categories={categories}
+    current={page.currentPage}
+    last={page.lastPage}
+    title="Lawn Care Tips & Guides"
+    subtitle={`Page ${page.currentPage} of ${page.lastPage}`}
+  />
+</MainLayout>

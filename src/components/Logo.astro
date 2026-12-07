@@ -1,0 +1,38 @@
+---
+// Site logo. Drop your real logo into src/assets/brand/ named logo.webp, logo.png or logo.svg
+// and it's used automatically. Until then, this built-in mark + wordmark is shown.
+// tone="light" for dark backgrounds (footer).
+import { Image } from 'astro:assets';
+import { SITE } from '../config/site.js';
+
+const { tone = 'dark', height = 48 } = Astro.props;
+const files = import.meta.glob('../assets/brand/logo.{webp,png,svg,jpg}', { eager: true });
+const custom = Object.values(files)[0]?.default;
+---
+
+{custom ? (
+  <Image src={custom} alt={SITE.name} height={height} densities={[1, 2]} loading="eager" class="logo-img" />
+) : (
+  <span class:list={['logo-mark', `logo-mark--${tone}`]} aria-label={SITE.name}>
+    <svg viewBox="0 0 48 48" width={height * 0.9} height={height * 0.9} aria-hidden="true">
+      <rect width="48" height="48" rx="14" fill="#265b8b" />
+      <path d="M0 34 48 22v26H0z" fill="#163a5c" opacity=".55" />
+      <path d="M13 36c0-11 7-19 22-21-1.5 13-9.5 21-22 21Z" fill="#ec682c" />
+      <path d="M13 36 26 23" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
+    <span class="logo-words">
+      <span class="logo-top">Cape Coral</span>
+      <span class="logo-bottom">Lawn Care</span>
+    </span>
+  </span>
+)}
+
+<style>
+  .logo-mark { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo-words { display: grid; line-height: 0.95; font-family: var(--font-display); letter-spacing: -0.02em; }
+  .logo-top { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--blue-mid); }
+  .logo-bottom { font-size: 1.45rem; font-weight: 800; color: var(--navy); }
+  .logo-mark--light .logo-top { color: var(--orange); }
+  .logo-mark--light .logo-bottom { color: var(--white); }
+  .logo-img { width: auto; }
+</style>

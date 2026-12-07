@@ -1,0 +1,16 @@
+---
+// A blog photo from either source: a Markdown post's local image (src/assets/images)
+// or a WordPress featured image URL. Both go through Astro's <Image /> optimizer.
+import { Image } from 'astro:assets';
+import { img } from '../../lib/images.js';
+
+const { image, class: className, widths = [480, 800, 1200], sizes = '100vw', loading = 'lazy' } = Astro.props;
+const remote = typeof image?.src === 'string' && /^https?:\/\//.test(image.src);
+const local = image && !remote ? img(image.src) : null;
+---
+
+{local && <Image class={className} src={local} alt={image.alt || ''} widths={widths} sizes={sizes} loading={loading} />}
+{remote && image.width && image.height && (
+  <Image class={className} src={image.src} alt={image.alt || ''} width={image.width} height={image.height} widths={widths} sizes={sizes} loading={loading} />
+)}
+{remote && !(image.width && image.height) && <img class={className} src={image.src} alt={image.alt || ''} loading={loading} decoding="async" />}

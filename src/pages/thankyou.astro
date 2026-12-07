@@ -1,0 +1,41 @@
+---
+// Conversion page (SOP §9.3): noindex, not in the sitemap, and the ONLY place the
+// Google Ads conversion / Meta Lead event fires, right after a real quote submission.
+// /thank-you/ redirects here (vercel.json).
+import MainLayout from '../layouts/MainLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site.js';
+const sendTo = SITE.tracking.googleAdsConversion;
+---
+
+<MainLayout title="Thank You" description="We received your request." noindex={true}>
+  <script is:inline define:vars={{ sendTo }}>
+    (function () {
+      var submitted = false;
+      try { submitted = sessionStorage.getItem('lead_submitted') === '1'; sessionStorage.removeItem('lead_submitted'); } catch (e) {}
+      if (!submitted) return;
+      if (sendTo && typeof window.gtag === 'function') window.gtag('event', 'conversion', { send_to: sendTo });
+      if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
+    })();
+  </script>
+
+  <section class="thanks">
+    <div class="thanks__card">
+      <span class="thanks__icon"><Icon name="check" size={40} /></span>
+      <h1>Thanks! We got it.</h1>
+      <p class="lead">Our office will reach out shortly with your free quote. Need us sooner? Give us a call.</p>
+      <div class="btn-row thanks__btns">
+        <a class="btn btn--orange" href={SITE.phoneHref}><Icon name="phone" /> {SITE.phone}</a>
+        <a class="btn btn--outline" href="/">Back to home</a>
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .thanks { min-height: 65vh; display: grid; place-items: center; padding: 4rem 1.25rem; background: var(--sky); }
+  .thanks__card { max-width: 620px; text-align: center; }
+  .thanks__icon { display: inline-grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; background: var(--orange); color: var(--white); margin-bottom: 1.5rem; }
+  .thanks .lead { margin-inline: auto; }
+  .thanks__btns { justify-content: center; margin-top: 1.5rem; }
+</style>

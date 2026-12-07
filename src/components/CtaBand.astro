@@ -1,0 +1,51 @@
+---
+// Closing "free quote" section with the form (SOP ConsultSection).
+import QuoteForm from './QuoteForm.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site.js';
+
+const {
+  id = 'contactform',
+  title = "Get a free quote from Cape Coral's lawn experts",
+  text = "Tell us what your yard needs and we'll send a custom quote or expert advice. Fast, friendly and local.",
+  defaultService = '',
+} = Astro.props;
+---
+
+<section class="cta-band" id={id}>
+  <div class="container cta-band__inner">
+    <div class="cta-band__copy">
+      <span class="eyebrow">Free quote · No obligation</span>
+      <h2>{title}</h2>
+      <p class="lead">{text}</p>
+      <ul class="cta-band__points">
+        <li><Icon name="check" size={20} /> Local Cape Coral team</li>
+        <li><Icon name="check" size={20} /> Straightforward pricing</li>
+        <li><Icon name="check" size={20} /> Same-day service when available</li>
+      </ul>
+      <a class="cta-band__call" href={SITE.phoneHref}>
+        <span><Icon name="phone" /></span>
+        <span><small>Rather talk?</small>{SITE.phone}</span>
+      </a>
+    </div>
+    <div class="cta-band__card">
+      <QuoteForm defaultService={defaultService} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band { background: var(--navy) var(--stripes); padding: clamp(4rem, 9vw, 6.5rem) 0; color: #d5e0ec; }
+  .cta-band__inner { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .cta-band h2 { color: var(--white); }
+  .cta-band .lead { color: #c2d2e3; }
+  .cta-band .eyebrow { color: var(--orange); }
+  .cta-band__points { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: grid; gap: 0.6rem; font-weight: 700; color: var(--white); }
+  .cta-band__points li { display: flex; gap: 0.6rem; align-items: center; }
+  .cta-band__points :global(svg) { color: var(--orange); }
+  .cta-band__call { display: inline-flex; align-items: center; gap: 0.8rem; color: var(--white); text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; }
+  .cta-band__call > span:first-child { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--orange); color: var(--white); }
+  .cta-band__call small { display: block; font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; color: #a9bdd3; text-transform: uppercase; letter-spacing: 0.1em; }
+  .cta-band__card { background: var(--white); border-radius: 26px; padding: clamp(1.5rem, 4vw, 2.4rem); box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.5); color: var(--ink); }
+  @media (max-width: 900px) { .cta-band__inner { grid-template-columns: 1fr; } }
+</style>

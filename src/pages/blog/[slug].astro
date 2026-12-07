@@ -1,0 +1,56 @@
+---
+// One page per blog post (SOP §6.4): HTML is cleaned with DOMPurify,
+// and the page adds BlogPosting schema to the @graph.
+import DOMPurify from 'isomorphic-dompurify';
+import MainLayout from '../../layouts/MainLayout.astro';
+import ClosingBand from '../../components/ClosingBand.astro';
+import PostImage from '../../components/blog/PostImage.astro';
+import { getPosts, formatDate } from '../../lib/posts.js';
+import { imgUrl } from '../../lib/images.js';
+import { blogPostingSchema } from '../../lib/schema.js';
+import '../../styles/gutenberg.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+
+const html = DOMPurify.sanitize(post.html, {
+  ADD_TAGS: ['iframe', 'figure', 'figcaption'],
+  ADD_ATTR: ['target', 'allowfullscreen', 'frameborder', 'loading', 'decoding', 'sizes', 'srcset'],
+});
+
+const category = post.categories[0];
+const imageUrl = post.image ? await imgUrl(post.image.src, 1200) : '';
+const title = post.seo?.title || post.title;
+const description = post.seo?.metaDesc || post.excerpt;
+const schema = blogPostingSchema({ ...post, imageUrl });
+---
+
+<MainLayout title={title} description={description} image={imageUrl || undefined} type="article" pageSchema={schema}>
+  <article class="section">
+    <div class="prose">
+      <a href="/blog/" class="back">← All posts</a>
+      <span class="eyebrow post-meta">
+        {category && <a href={`/blog/category/${category.slug}/`}>{category.name}</a>}
+        {category && ' · '}
+        <time datetime={new Date(post.date).toISOString()}>{formatDate(post.date)}</time>
+      </span>
+      <h1>{post.title}</h1>
+      {post.excerpt && <p class="lead">{post.excerpt}</p>}
+      {post.image && <PostImage class="rounded-img post-hero" image={post.image} widths={[720, 1080, 1440]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" />}
+      <div class="wp-content" set:html={html} />
+    </div>
+  </article>
+  <ClosingBand />
+</MainLayout>
+
+<style>
+  .back { text-decoration: none; font-weight: 600; }
+  .post-meta { display: block; margin-top: 1.5rem; }
+  .post-meta a { color: inherit; text-decoration: none; }
+  h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+  .prose :global(.post-hero) { min-height: 0; margin: 2rem 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+</style>

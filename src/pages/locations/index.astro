@@ -1,0 +1,51 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { LOCATIONS } from '../../data/locations.js';
+---
+
+<MainLayout
+  title="Service Areas | Lawn Care in Cape Coral, Fort Myers & Lee County"
+  description="Cape Coral Lawn Care serves Cape Coral, Fort Myers, Fort Myers Beach, Sanibel, Captiva, Pine Island communities and more across Lee County, FL."
+>
+  <PageHero
+    eyebrow="Where we work"
+    title="Our service areas"
+    subtitle={`Based in Cape Coral and serving ${LOCATIONS.length} communities across Lee County.`}
+    crumbs={[{ label: 'Locations' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="loc-grid">
+        {LOCATIONS.map((l) => (
+          <a href={`/locations/${l.slug}/`} class:list={['loc', { 'loc--featured': l.featured }]}>
+            <span class="loc__pin"><Icon name="pin" size={20} /></span>
+            <h2>{l.name}</h2>
+            <p>{l.short}</p>
+            <span class="loc__more">View area <Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Don't see your neighborhood?" text="We may still cover it. Tell us where you are and what you need, and we'll let you know." />
+</MainLayout>
+
+<style>
+  .loc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+  .loc { display: flex; flex-direction: column; padding: 1.5rem; border-radius: 20px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: transform 0.2s, box-shadow 0.2s; }
+  .loc:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .loc h2 { font-size: 1.35rem; margin: 0.9rem 0 0.3rem; }
+  .loc p { color: var(--muted); font-size: 0.93rem; }
+  .loc__pin { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--sky); color: var(--blue); }
+  .loc__more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 800; color: var(--blue); font-size: 0.92rem; }
+  .loc--featured { background: var(--navy) var(--stripes); border-color: var(--navy); color: #d5e0ec; }
+  .loc--featured h2 { color: var(--white); }
+  .loc--featured p { color: #a9bdd3; }
+  .loc--featured .loc__pin { background: var(--orange); color: var(--white); }
+  .loc--featured .loc__more { color: var(--orange); }
+</style>

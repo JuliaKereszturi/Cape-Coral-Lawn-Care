@@ -1,0 +1,35 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SITE } from '../config/site.js';
+---
+
+<LegalLayout title="Terms of Service" description="Terms of Service for Cape Coral Lawn Care's website and services." updated="June 18, 2026">
+  <p>These Terms of Service are an agreement between you and {SITE.legalName}, a Florida company doing business as {SITE.name} ("we," "us"), located at {SITE.address}. By using our website or services, you agree to these terms.</p>
+
+  <h2>1. Our services</h2>
+  <p>We provide lawn maintenance, landscaping, yard cleanup, trimming, irrigation work, property maintenance and related outdoor services in Florida and nearby areas. All services depend on availability, scheduling, weather, property inspections, service limits and our acceptance of your request. Submitting a quote request does not guarantee service.</p>
+
+  <h2>2. Quotes and pricing</h2>
+  <p>Estimates, quotes and pricing on this website are for reference only and are not binding until accepted by both parties. Prices may change because of site conditions, labor, equipment, materials, travel, unforeseen circumstances or changes you request. We may decline service, adjust pricing or cancel a project at our discretion.</p>
+
+  <h2>3. Scheduling and communications</h2>
+  <p>Availability depends on our schedule and on the weather. By scheduling service, you agree to receive appointment-related communications from us.</p>
+
+  <h2>4. Limitation of liability</h2>
+  <p>To the fullest extent permitted by law, we and our affiliates are not liable for indirect, incidental, special, consequential, exemplary or punitive damages. Our total liability is limited to the amount you paid for the relevant service in the 12 months before the event giving rise to the claim.</p>
+
+  <h2>5. Disclaimer of warranties</h2>
+  <p>The website and services are provided "as is" and "as available." To the fullest extent permitted by law, we disclaim all warranties, including warranties of accuracy, availability and fitness for a particular purpose, and we do not guarantee uninterrupted, error-free or secure operation.</p>
+
+  <h2>6. Arbitration and class action waiver</h2>
+  <p>Any dispute will be resolved by final, binding arbitration administered by the American Arbitration Association under its Consumer Arbitration Rules. Claims must be brought individually, not as part of any class, collective or representative proceeding, and the arbitrator may not consolidate claims. The arbitrator decides questions about the scope and enforceability of this section.</p>
+
+  <h2>7. Venue and governing law</h2>
+  <p>Arbitration will take place in Lee County, Florida, and any award may be entered as a judgment in any court with jurisdiction. These terms are governed by Florida law, without regard to conflict-of-law rules.</p>
+
+  <h2>8. Changes</h2>
+  <p>We may change these terms at any time. Changes take effect when posted on this website, and continued use means you accept them.</p>
+
+  <h2>9. Contact</h2>
+  <p>{SITE.name}<br />{SITE.address}<br />Phone: <a href={SITE.phoneHref}>{SITE.phone}</a><br />Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+</LegalLayout>

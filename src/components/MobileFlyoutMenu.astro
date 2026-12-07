@@ -1,0 +1,179 @@
+---
+// Two-level mobile flyout drawer (SOP §7.2).
+// Rendered by MainLayout as a sibling OUTSIDE <header> (the header's backdrop-filter
+// would otherwise trap this fixed drawer), with z-index 9999.
+//   Level 1: main links, phone, quote, customer portal
+//   Level 2: Services list or Locations list, with a sticky "Back" bar
+import Icon from './Icon.astro';
+import { SITE, NAV } from '../config/site.js';
+import { SERVICES } from '../data/services.js';
+import { LOCATIONS } from '../data/locations.js';
+
+const path = Astro.url.pathname;
+const links = [{ label: 'Home', href: '/' }, ...NAV.flatMap((n) => (n.children ? n.children : [n]))];
+const isActive = (href) => href !== '/#pricing' && (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<div class="flyout" id="mobile-flyout" data-flyout hidden>
+  <div class="flyout__backdrop" data-flyout-close></div>
+
+  <nav class="flyout__drawer" id="flyoutDrawer" data-level="1" aria-label="Mobile menu" role="dialog" aria-modal="true">
+    <div class="flyout__top">
+      <span class="flyout__brand">Cape Coral Lawn Care</span>
+      <button type="button" class="flyout__close" aria-label="Close menu" data-flyout-close><Icon name="close" size={26} /></button>
+    </div>
+
+    <div class="flyout__panels">
+      <!-- LEVEL 1 -->
+      <div class="flyout__panel flyout__panel--1">
+        <ul class="flyout__list">
+          {links.map((item) =>
+            item.menu ? (
+              <li>
+                <button type="button" class:list={['flyout__link', { active: isActive(item.href) }]} data-flyout-level="2" data-flyout-panel={item.menu}>
+                  {item.label}
+                  <Icon name="arrow" size={20} />
+                </button>
+              </li>
+            ) : (
+              <li><a href={item.href} class:list={['flyout__link', { active: isActive(item.href) }]}>{item.label}</a></li>
+            )
+          )}
+        </ul>
+
+        <div class="flyout__actions">
+          <button type="button" class="btn btn--orange btn--block" data-open-quote>Get a Free Quote</button>
+          <a class="btn btn--outline btn--block" href={SITE.phoneHref}><Icon name="phone" /> {SITE.phone}</a>
+          <a class="flyout__portal" href={SITE.portalUrl} target="_blank" rel="noopener"><Icon name="user" size={18} /> Customer Portal</a>
+        </div>
+      </div>
+
+      <!-- LEVEL 2 -->
+      <div class="flyout__panel flyout__panel--2">
+        <button type="button" class="flyout__back" data-flyout-level="1">← Back to main menu</button>
+
+        <div class="flyout__group" data-panel="services">
+          <a href="/services/" class="flyout__all">All services</a>
+          <ul class="flyout__sublist">
+            {SERVICES.map((s) => (
+              <li><a href={`/services/${s.slug}/`} class:list={{ active: path.startsWith(`/services/${s.slug}/`) }}><Icon name={s.icon} size={18} /> {s.title}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="flyout__group" data-panel="locations">
+          <a href="/locations/" class="flyout__all">All service areas</a>
+          <ul class="flyout__sublist">
+            {LOCATIONS.map((l) => (
+              <li><a href={`/locations/${l.slug}/`} class:list={{ active: path.startsWith(`/locations/${l.slug}/`) }}><Icon name="pin" size={18} /> {l.name}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .flyout { position: fixed; inset: 0; z-index: 9999; }
+  .flyout[hidden] { display: none; }
+  .flyout__backdrop { position: absolute; inset: 0; background: rgba(22, 58, 92, 0.55); opacity: 0; transition: opacity 0.25s; }
+  .flyout.is-open .flyout__backdrop { opacity: 1; }
+  .flyout__drawer {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(390px, 90vw); background: var(--white);
+    display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease;
+    box-shadow: -20px 0 50px rgba(0, 0, 0, 0.2);
+  }
+  .flyout.is-open .flyout__drawer { transform: none; }
+  .flyout__top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; background: var(--navy) var(--stripes); color: var(--white); }
+  .flyout__brand { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+  .flyout__close { background: none; border: 0; color: var(--white); cursor: pointer; padding: 0.2rem; }
+
+  .flyout__panels { position: relative; flex: 1; overflow: hidden; }
+  .flyout__panel { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1.25rem 2rem; transition: transform 0.3s ease, visibility 0.3s; }
+  .flyout__panel--2 { transform: translateX(100%); visibility: hidden; padding-top: 0; }
+  [data-level='2'] .flyout__panel--1 { transform: translateX(-30%); visibility: hidden; }
+  [data-level='2'] .flyout__panel--2 { transform: none; visibility: visible; }
+  .flyout__group { display: none; }
+  .flyout__group.is-shown { display: block; }
+
+  .flyout__list, .flyout__sublist { list-style: none; margin: 0; padding: 0; }
+  .flyout__link {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 1rem 0.25rem;
+    border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; font-family: var(--font-display);
+    font-weight: 700; font-size: 1.2rem; color: var(--navy); text-decoration: none; text-align: left; cursor: pointer;
+  }
+  .flyout__link :global(svg) { color: var(--blue-mid); }
+  .flyout__link.active { color: var(--blue-mid); }
+  .flyout__actions { display: grid; gap: 0.7rem; margin-top: 1.5rem; }
+  .flyout__portal { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.5rem; color: var(--muted); font-weight: 700; text-decoration: none; }
+
+  .flyout__back {
+    position: sticky; top: 0; z-index: 1; display: block; width: calc(100% + 2.5rem); margin: 0 -1.25rem 0.5rem; padding: 0.9rem 1.25rem;
+    border: 0; border-bottom: 1px solid var(--line); background: var(--sky); font: inherit; font-weight: 800; color: var(--navy); text-align: left; cursor: pointer;
+  }
+  .flyout__all { display: block; padding: 0.6rem 0; font-weight: 800; color: var(--blue); }
+  .flyout__sublist a { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+  .flyout__sublist a :global(svg) { color: var(--blue-mid); flex: none; }
+  .flyout__sublist a.active { color: var(--blue); font-weight: 800; }
+</style>
+
+<script>
+  // One set of document-level listeners: they keep working after <ClientRouter /> swaps pages.
+  const get = () => document.querySelector('[data-flyout]');
+  const toggles = () => document.querySelectorAll('[data-flyout-open]');
+  let lastFocus = null;
+
+  function open() {
+    const fly = get();
+    if (!fly) return;
+    lastFocus = document.activeElement;
+    fly.hidden = false;
+    fly.querySelector('#flyoutDrawer').dataset.level = '1';
+    document.documentElement.style.overflow = 'hidden';
+    toggles().forEach((t) => t.setAttribute('aria-expanded', 'true'));
+    requestAnimationFrame(() => {
+      fly.classList.add('is-open');
+      fly.querySelector('.flyout__close')?.focus();
+    });
+  }
+
+  function close({ restoreFocus = true } = {}) {
+    const fly = get();
+    if (!fly || fly.hidden) return;
+    fly.classList.remove('is-open');
+    document.documentElement.style.overflow = '';
+    toggles().forEach((t) => t.setAttribute('aria-expanded', 'false'));
+    setTimeout(() => { fly.hidden = true; }, 300);
+    if (restoreFocus && lastFocus instanceof HTMLElement) lastFocus.focus();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+    if (t.closest('[data-flyout-open]')) { e.preventDefault(); open(); return; }
+    if (t.closest('[data-flyout-close]')) { close(); return; }
+    const level = t.closest('[data-flyout-level]');
+    if (level) {
+      const drawer = document.getElementById('flyoutDrawer');
+      drawer.dataset.level = level.dataset.flyoutLevel;
+      // which level-2 list to show (services or locations)
+      if (level.dataset.flyoutPanel) {
+        drawer.querySelectorAll('[data-panel]').forEach((g) => g.classList.toggle('is-shown', g.dataset.panel === level.dataset.flyoutPanel));
+      }
+      const panel = drawer.querySelector(`.flyout__panel--${level.dataset.flyoutLevel}`);
+      panel?.querySelector('a, button')?.focus({ preventScroll: true });
+      return;
+    }
+    // Following a link or opening the quote popup closes the drawer
+    if (t.closest('#mobile-flyout a, #mobile-flyout [data-open-quote]')) close({ restoreFocus: false });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+
+  // Close if the screen gets wide enough for the desktop menu, and before page swaps
+  matchMedia('(min-width: 961px)').addEventListener('change', (m) => m.matches && close({ restoreFocus: false }));
+  document.addEventListener('astro:before-swap', () => close({ restoreFocus: false }));
+</script>

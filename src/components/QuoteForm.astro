@@ -1,0 +1,21 @@
+---
+// Free-quote form wrapper used everywhere (hero, contact page, popup, service pages).
+// The form itself is the React island in LeadForm.jsx.
+//   PUBLIC_WORDPRESS_API_URL=https://wp.capecorallawncare.com/graphql   (.env and Vercel)
+import LeadForm from './LeadForm.jsx';
+import { SITE } from '../config/site.js';
+import { SERVICES } from '../data/services.js';
+
+const { compact = false, submitLabel, defaultService = '' } = Astro.props;
+const endpoint = import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL || import.meta.env.PUBLIC_WORDPRESS_API_URL || '';
+---
+
+<LeadForm
+  client:visible
+  endpoint={endpoint}
+  config={SITE.gravityForms.quote}
+  services={SERVICES.map((s) => s.title)}
+  compact={compact}
+  submitLabel={submitLabel}
+  defaultService={defaultService}
+/>

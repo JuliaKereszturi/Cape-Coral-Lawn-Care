@@ -1,0 +1,159 @@
+---
+// Top bar + sticky header with dropdown menus (desktop).
+// On phones the menu button opens MobileFlyoutMenu.astro instead.
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { SITE, NAV } from '../config/site.js';
+import { SERVICES } from '../data/services.js';
+import { LOCATIONS, FEATURED_LOCATIONS } from '../data/locations.js';
+
+const path = Astro.url.pathname;
+const isActive = (href) => href !== '/#pricing' && (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <a href={SITE.mapUrl} target="_blank" rel="noopener" class="topbar__item"><Icon name="pin" size={16} /> {SITE.address}</a>
+    <div class="topbar__right">
+      <a href={`mailto:${SITE.email}`} class="topbar__item"><Icon name="mail" size={16} /> {SITE.email}</a>
+      <a href={SITE.portalUrl} target="_blank" rel="noopener" class="topbar__item"><Icon name="user" size={16} /> Customer Portal</a>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header__inner">
+    <a href="/" class="header__logo" aria-label={`${SITE.name} home`}><Logo /></a>
+
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list">
+        {NAV.map((item) => (
+          <li class:list={['nav__item', { 'has-menu': item.menu || item.children }]}>
+            <a href={item.href} class:list={['nav__link', { active: isActive(item.href) }]}>
+              {item.label}
+              {(item.menu || item.children) && <Icon name="chevron" size={16} />}
+            </a>
+
+            {item.menu === 'services' && (
+              <div class="dropdown dropdown--mega">
+                <div class="dropdown__grid">
+                  {SERVICES.map((s) => (
+                    <a href={`/services/${s.slug}/`} class="dropdown__service">
+                      <span class="dropdown__icon"><Icon name={s.icon} size={20} /></span>
+                      <span>
+                        <strong>{s.title}</strong>
+                        <small>{s.short}</small>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+                <a href="/services/" class="dropdown__all">View all services <Icon name="arrow" size={16} /></a>
+              </div>
+            )}
+
+            {item.menu === 'locations' && (
+              <div class="dropdown dropdown--locations">
+                <ul>
+                  {LOCATIONS.slice(0, 9).map((l) => (
+                    <li><a href={`/locations/${l.slug}/`}>{l.name}</a></li>
+                  ))}
+                </ul>
+                <a href="/locations/" class="dropdown__all">All {LOCATIONS.length} service areas <Icon name="arrow" size={16} /></a>
+              </div>
+            )}
+
+            {item.children && (
+              <div class="dropdown dropdown--small">
+                <ul>
+                  {item.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+                </ul>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a href={SITE.phoneHref} class="header__phone">
+        <span class="header__phone-icon"><Icon name="phone" size={18} /></span>
+        <span class="header__phone-text"><small>Call now</small>{SITE.phone}</span>
+      </a>
+      <button type="button" class="btn btn--orange header__cta" data-open-quote>Free Quote</button>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mobile-flyout" data-flyout-open>
+        <Icon name="menu" size={26} />
+        <span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .topbar { background: var(--blue); color: #e3ecf5; font-size: 0.85rem; border-top: 5px solid var(--burgundy); }
+  .topbar__inner { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; }
+  .topbar__right { display: flex; gap: 1.5rem; }
+  .topbar__item { display: inline-flex; align-items: center; gap: 0.4rem; color: inherit; text-decoration: none; }
+  .topbar__item:hover { color: var(--white); }
+  .topbar__item :global(svg) { color: #ffb48a; }
+
+  .header { position: sticky; top: 0; z-index: 100; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .header__inner { display: flex; align-items: center; gap: 1.5rem; min-height: 80px; }
+  .header__logo { text-decoration: none; flex: none; }
+
+  .nav { margin-left: auto; }
+  .nav__list { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .nav__item { position: relative; }
+  .nav__link {
+    display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.6rem 0.85rem; border-radius: 999px;
+    font-weight: 700; color: var(--orange); text-decoration: none;
+  }
+  .nav__link.active { color: var(--blue); }
+  .nav__link:hover, .nav__link.active { background: var(--sky); }
+  .nav__link :global(svg) { transition: transform 0.2s; color: var(--orange); }
+  .has-menu:hover .nav__link :global(svg), .has-menu:focus-within .nav__link :global(svg) { transform: rotate(180deg); }
+
+  .dropdown {
+    position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% 0;
+    background: var(--white); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 1rem; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+  }
+  .dropdown::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; }
+  .has-menu:hover .dropdown, .has-menu:focus-within .dropdown { opacity: 1; visibility: visible; transform: none; }
+
+  .dropdown--mega { width: min(760px, 90vw); }
+  .dropdown__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
+  .dropdown__service { display: flex; gap: 0.75rem; padding: 0.7rem; border-radius: 14px; text-decoration: none; color: var(--ink); }
+  .dropdown__service:hover { background: var(--sky); }
+  .dropdown__service strong { display: block; color: var(--navy); font-size: 0.95rem; }
+  .dropdown__service small { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.35; }
+  .dropdown__icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--sky); color: var(--blue); }
+  .dropdown__all { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.75rem; padding: 0.7rem; border-radius: 12px; background: var(--navy); color: var(--white); font-weight: 700; text-decoration: none; }
+  .dropdown__all:hover { background: var(--blue); }
+
+  .dropdown--locations { width: 280px; }
+  .dropdown--small { width: 200px; }
+  .dropdown ul { list-style: none; margin: 0; padding: 0; }
+  .dropdown li a { display: block; padding: 0.5rem 0.75rem; border-radius: 10px; color: var(--navy); font-weight: 600; text-decoration: none; }
+  .dropdown li a:hover { background: var(--sky); }
+
+  .header__actions { display: flex; align-items: center; gap: 0.75rem; }
+  .header__phone { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--navy); font-weight: 800; }
+  .header__phone-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sky); color: var(--blue); }
+  .header__phone-text { display: grid; line-height: 1.15; }
+  .header__phone-text small { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .menu-toggle { display: none; background: none; border: 0; padding: 0.4rem; color: var(--navy); cursor: pointer; }
+
+  @media (max-width: 1120px) {
+    .header__phone-text { display: none; }
+  }
+  @media (max-width: 980px) {
+    .topbar { display: none; }
+    .nav { display: none; }
+    .header__actions { margin-left: auto; }
+    .menu-toggle { display: block; }
+    .header__inner { min-height: 68px; }
+  }
+  @media (max-width: 420px) {
+    .header__cta { display: none; }
+  }
+</style>

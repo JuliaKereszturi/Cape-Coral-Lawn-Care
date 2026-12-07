@@ -1,0 +1,21 @@
+---
+// Blog page 1 (SOP §6.2). Pages 2+ are built by blog/page/[page].astro.
+import MainLayout from '../../layouts/MainLayout.astro';
+import BlogArchive from '../../components/blog/BlogArchive.astro';
+import { getPosts, getCategories, PER_PAGE } from '../../lib/posts.js';
+
+const all = await getPosts();
+const categories = await getCategories();
+const last = Math.max(1, Math.ceil(all.length / PER_PAGE));
+---
+
+<MainLayout title="Blog" description="Lawn care tips for Cape Coral and Southwest Florida homeowners from the Cape Coral Lawn Care team.">
+  <BlogArchive
+    posts={all.slice(0, PER_PAGE)}
+    categories={categories}
+    current={1}
+    last={last}
+    title="Lawn Care Tips & Guides"
+    subtitle="Practical advice for a healthier Southwest Florida lawn, from our local crew."
+  />
+</MainLayout>

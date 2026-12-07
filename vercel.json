@@ -1,0 +1,12 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/thank-you/", "destination": "/thankyou/", "statusCode": 301 },
+    { "source": "/about/", "destination": "/team/", "statusCode": 301 },
+    { "source": "/Blog/", "destination": "/blog/", "statusCode": 301 },
+    { "source": "/Blog/:slug/", "destination": "/blog/:slug/", "statusCode": 301 },
+    { "source": "/sitemap_index.xml", "destination": "/sitemap-index.xml", "statusCode": 301 },
+    { "source": "/wp-admin/", "destination": "https://wp.capecorallawncare.com/wp-admin/", "statusCode": 302 },
+    { "source": "/wp-login.php", "destination": "https://wp.capecorallawncare.com/wp-login.php", "statusCode": 302 }
+  ]
+}

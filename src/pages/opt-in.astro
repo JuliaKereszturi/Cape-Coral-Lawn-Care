@@ -1,0 +1,21 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import OptInForm from '../components/OptInForm.jsx';
+import { SITE } from '../config/site.js';
+
+const endpoint = import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL || import.meta.env.PUBLIC_WORDPRESS_API_URL || '';
+---
+
+<MainLayout title="Text Opt-In" description="Sign up for text updates from Cape Coral Lawn Care: appointment reminders, service updates, tips and offers.">
+  <PageHero title="Opt in to stay up to date!" subtitle="Get appointment reminders, service updates, lawn tips and seasonal offers by text." crumbs={[{ label: 'Text Opt-In' }]} showCta={false} />
+  <section class="section">
+    <div class="optin">
+      <OptInForm client:visible endpoint={endpoint} config={SITE.gravityForms.optIn} businessName={SITE.name} />
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .optin { width: min(640px, 100% - 2.5rem); margin-inline: auto; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+</style>

@@ -1,0 +1,36 @@
+---
+// Main layout (SOP §5.1 / §7.2 / §8.2): BaseHead + TrackingHead, header, mobile drawer
+// as a sibling OUTSIDE the header, page, footer, quote popup, JSON-LD @graph.
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource-variable/figtree/wght.css';
+import '../styles/global.css';
+import BaseHead from '../components/BaseHead.astro';
+import TrackingHead from '../components/TrackingHead.astro';
+import Header from '../components/Header.astro';
+import MobileFlyoutMenu from '../components/MobileFlyoutMenu.astro';
+import Footer from '../components/Footer.astro';
+import QuoteModal from '../components/QuoteModal.astro';
+import { SITE } from '../config/site.js';
+import { baseGraph } from '../lib/schema.js';
+
+const { title = SITE.name, description = SITE.description, image, type, noindex = false, pageSchema = [] } = Astro.props;
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const graph = [...baseGraph(), ...[pageSchema].flat().filter(Boolean)];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={fullTitle} description={description} image={image} type={type} noindex={noindex} graph={graph} />
+    <TrackingHead />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <MobileFlyoutMenu />
+    <main id="main"><slot /></main>
+    <Footer />
+    <QuoteModal />
+  </body>
+</html>

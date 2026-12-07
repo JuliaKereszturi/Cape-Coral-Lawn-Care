@@ -1,0 +1,23 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<MainLayout title="Page Not Found" noindex={true}>
+  <section class="nf">
+    <span class="eyebrow">404</span>
+    <h1>This patch of lawn doesn't exist.</h1>
+    <p class="lead">The page may have moved. Try one of these instead.</p>
+    <div class="btn-row nf__btns">
+      <a class="btn btn--orange" href="/">Home <Icon name="arrow" /></a>
+      <a class="btn btn--outline" href="/services/">Services</a>
+      <a class="btn btn--outline" href="/contact/">Contact</a>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .nf { min-height: 60vh; display: grid; place-content: center; text-align: center; padding: 4rem 1.25rem; background: var(--sky); }
+  .nf .lead { margin-inline: auto; }
+  .nf__btns { justify-content: center; margin-top: 1rem; }
+</style>

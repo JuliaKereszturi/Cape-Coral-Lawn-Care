@@ -1,0 +1,36 @@
+---
+// Category archives: /blog/category/<slug>/ and /blog/category/<slug>/2/ (SOP §6.3)
+import MainLayout from '../../../../layouts/MainLayout.astro';
+import BlogArchive from '../../../../components/blog/BlogArchive.astro';
+import { getCategories, PER_PAGE } from '../../../../lib/posts.js';
+
+export async function getStaticPaths({ paginate }) {
+  const categories = await getCategories();
+  return categories.flatMap((cat) =>
+    paginate(cat.posts, { params: { slug: cat.slug }, props: { category: cat }, pageSize: PER_PAGE })
+  );
+}
+
+const { page, category } = Astro.props;
+const categories = await getCategories();
+const base = `/blog/category/${category.slug}/`;
+const suffix = page.currentPage > 1 ? ` - Page ${page.currentPage}` : '';
+---
+
+<MainLayout
+  title={`${category.name} Articles${suffix}`}
+  description={`${category.name} tips and guides for Southwest Florida lawns from Cape Coral Lawn Care.`}
+>
+  <BlogArchive
+    posts={page.data}
+    categories={categories}
+    current={page.currentPage}
+    last={page.lastPage}
+    base={base}
+    pagePath={(n) => `${base}${n}/`}
+    activeCategory={category.slug}
+    eyebrow="Blog category"
+    title={category.name}
+    subtitle="Practical advice for a healthier Southwest Florida lawn, from our local crew."
+  />
+</MainLayout>

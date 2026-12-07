@@ -1,0 +1,42 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SITE } from '../config/site.js';
+---
+
+<LegalLayout title="Mobile Terms" description="Mobile messaging (SMS) terms and conditions for Cape Coral Lawn Care." updated="June 2026">
+  <p>These Mobile Messaging Terms & Conditions apply to text messaging programs run by {SITE.legalName}, a Florida corporation doing business as {SITE.name}. Revisions take effect when posted.</p>
+
+  <h2>Consent and enrollment</h2>
+  <p>When you provide your mobile number and opt in, you agree to receive recurring automated text messages, which may include marketing, promotional, informational, transactional, customer service, account and operational messages. Messages may be sent using an automatic telephone dialing system or other automated technology where permitted. Consent is voluntary and is not a condition of purchasing any product or service. By enrolling, you confirm you are the subscriber or authorized user of the number.</p>
+
+  <h2>Types of messages</h2>
+  <p>Appointment confirmations, scheduling updates, service reminders, estimate and billing notices, support messages, weather-related service updates, review requests, promotions and seasonal specials, lawn care tips, landscaping offers and other service-related information.</p>
+
+  <h2>Message frequency and rates</h2>
+  <p>Message frequency varies based on your interactions, account settings, promotions and service use. We do not guarantee a minimum or maximum number of messages. Message and data rates may apply; your carrier and plan determine these charges.</p>
+  <p><strong>Reply STOP to cancel. Reply HELP for help. Message frequency varies. Message and data rates may apply.</strong></p>
+
+  <h2>Opting out (STOP)</h2>
+  <p>Reply STOP to any message to stop marketing and promotional texts. We may send one confirmation message. We also honor CANCEL, END, QUIT, UNSUBSCRIBE and STOP ALL. Opting out of marketing does not stop transactional, account, security, legal or administrative messages where the law allows. Consent stays in effect until you revoke it, and opting out of one program does not opt you out of all communications.</p>
+
+  <h2>Help (HELP)</h2>
+  <p>Reply HELP to any message, or contact us at <a href={SITE.phoneHref}>{SITE.phone}</a> or <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+
+  <h2>Carriers and liability</h2>
+  <p>Messaging may not be available on every carrier, device or location, and carriers may change without notice. Carriers are not liable for delayed or undelivered messages. We do not guarantee delivery and are not responsible for delays caused by carrier restrictions, outages, technical failures or events outside our control. To the extent permitted by law, our total liability is limited to the greater of $100 or the amount you paid us in the prior 12 months, indirect and consequential damages are excluded, and programs are provided "as is" and "as available." You agree to indemnify us for claims arising from your participation or misuse.</p>
+
+  <h2>Eligibility and number changes</h2>
+  <p>You must be the account holder or have the account holder's permission. Tell us promptly if your number changes or is reassigned; you may need to re-enroll. We are not liable for messages sent to an unintended recipient because a number was not updated.</p>
+
+  <h2>Privacy</h2>
+  <p>Information collected through messaging is covered by our <a href="/privacy-policy/">Privacy Policy</a>. Mobile information is not shared with third parties or affiliates for marketing or promotional purposes. We may share it with service providers (such as customer service, hosting, analytics and message delivery vendors) only to run our business. We never sell, rent, lease or share opt-in data, consent records or phone numbers with third parties for their own marketing. Consent records may include the date and time of consent, source page, IP address and form submission details.</p>
+
+  <h2>Program changes</h2>
+  <p>We may change, suspend or end any messaging program at any time without notice. Continued participation after updated terms are posted means you accept them.</p>
+
+  <h2>Governing law and disputes</h2>
+  <p>These terms are governed by Florida law. Disputes follow the arbitration, class action waiver and venue provisions of our <a href="/terms-of-service/">Terms of Service</a>, which are incorporated by reference.</p>
+
+  <h2>Contact</h2>
+  <p>{SITE.name}<br />{SITE.address}<br />Phone: <a href={SITE.phoneHref}>{SITE.phone}</a><br />Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+</LegalLayout>

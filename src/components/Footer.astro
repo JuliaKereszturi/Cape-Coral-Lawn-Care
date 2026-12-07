@@ -1,0 +1,85 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site.js';
+import { SERVICES } from '../data/services.js';
+import { FEATURED_LOCATIONS } from '../data/locations.js';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a href="/" aria-label={`${SITE.name} home`}><Logo tone="light" /></a>
+      <p>Affordable, honest, dependable lawn care by and for Cape Coral locals.</p>
+      <p class="footer__slogan">{SITE.tagline}</p>
+      <ul class="footer__social">
+        {SITE.socials.map((s) => (
+          <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h3>Services</h3>
+      <ul class="footer__links">
+        {SERVICES.slice(0, 7).map((s) => <li><a href={`/services/${s.slug}/`}>{s.title}</a></li>)}
+        <li><a href="/services/">All services →</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3>Company</h3>
+      <ul class="footer__links">
+        <li><a href="/team/">Our Team</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/locations/">Service Areas</a></li>
+        {FEATURED_LOCATIONS.map((l) => <li><a href={`/locations/${l.slug}/`}>{l.name}</a></li>)}
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href={SITE.portalUrl} target="_blank" rel="noopener">Customer Portal</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3>Get in touch</h3>
+      <ul class="footer__contact">
+        <li><Icon name="phone" size={18} /><a href={SITE.phoneHref}>{SITE.phone}</a></li>
+        <li><Icon name="mail" size={18} /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><Icon name="pin" size={18} /><a href={SITE.mapUrl} target="_blank" rel="noopener">{SITE.address}</a></li>
+      </ul>
+      <button type="button" class="btn btn--orange" data-open-quote>Get a Free Quote</button>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p>© {year} {SITE.name}, a d/b/a of {SITE.legalName}. All rights reserved.</p>
+    <ul>
+      <li><a href="/privacy-policy/">Privacy Policy</a></li>
+      <li><a href="/terms-of-service/">Terms of Service</a></li>
+      <li><a href="/mobile-terms/">Mobile Terms</a></li>
+      <li><a href="/opt-in/">Text Opt-In</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--navy) var(--stripes); color: #b9c9db; padding: clamp(3.5rem, 7vw, 5rem) 0 1.5rem; border-top: 6px solid var(--orange); }
+  .footer a { color: #dde7f1; text-decoration: none; }
+  .footer a:hover { color: var(--orange); }
+  .footer h3 { color: var(--white); font-size: 1.05rem; margin-bottom: 1rem; }
+  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2.5rem; }
+  .footer__brand p { margin: 1.2rem 0 0; max-width: 32ch; }
+  .footer__slogan { font-family: var(--font-display); font-weight: 700; color: var(--orange); font-size: 1.1rem; }
+  .footer__social { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 1.4rem 0 0; }
+  .footer__social a { display: inline-block; padding: 0.35rem 0.75rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+  .footer__links, .footer__contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .footer__contact { margin-bottom: 1.4rem; }
+  .footer__contact li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .footer__contact :global(svg) { color: var(--orange); flex: none; margin-top: 4px; }
+  .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85rem; }
+  .footer__bottom p { margin: 0; }
+  .footer__bottom ul { display: flex; flex-wrap: wrap; gap: 1.2rem; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 980px) { .footer__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .footer__grid { grid-template-columns: 1fr; } }
+</style>

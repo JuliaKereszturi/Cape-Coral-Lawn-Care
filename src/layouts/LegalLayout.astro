@@ -1,0 +1,13 @@
+---
+import MainLayout from './MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+const { title, description, updated } = Astro.props;
+---
+
+<MainLayout title={title} description={description}>
+  <PageHero title={title} crumbs={[{ label: title }]} showCta={false} />
+  <article class="section prose legal">
+    {updated && <p class="legal-meta">Last updated: {updated}</p>}
+    <slot />
+  </article>
+</MainLayout>

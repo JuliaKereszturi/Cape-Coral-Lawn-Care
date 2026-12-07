@@ -1,0 +1,171 @@
+/* ─────────────────────────────────────────────────────────────
+   Cape Coral Lawn Care: global styles
+   Change the colors here to restyle the whole site.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand colors, matched to the original capecorallawncare.com */
+  --navy: #163a5c;         /* dark blue: hero, footer, headings */
+  --blue: #265b8b;         /* main brand blue (top bar, links) */
+  --blue-mid: #3a74a8;
+  --orange: #ec682c;       /* brand orange: main buttons, menu accents */
+  --orange-dark: #d5561c;
+  --burgundy: #651534;     /* thin accent stripe */
+  --sky: #eaf1f8;          /* light blue panels */
+  --cream: #fbf4ee;        /* warm section background */
+  --ink: #0f1d33;          /* body text (navy-black) */
+  --muted: #5a6577;
+  --line: #e1e5ec;
+  --white: #ffffff;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font-body: 'Figtree Variable', system-ui, -apple-system, sans-serif;
+
+  --radius: 22px;
+  --radius-sm: 12px;
+  --shadow: 0 18px 40px -18px rgba(22, 58, 92, 0.35);
+  --shadow-sm: 0 6px 18px -10px rgba(22, 58, 92, 0.3);
+  --max: 1200px;
+
+  /* the mowed-lawn stripe used across the site */
+  --stripes: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.035) 0 70px, rgba(255, 255, 255, 0) 70px 140px);
+  /* the original site's navy-to-sunset hero overlay */
+  --sunset: linear-gradient(110deg, #163a5c 0%, #2b4a6b 45%, #8a4b2c 85%, #b3592c 100%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--navy);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
+  font-weight: 700;
+}
+h1 { font-size: clamp(2.5rem, 6vw, 4.4rem); font-weight: 800; }
+h2 { font-size: clamp(2rem, 4vw, 3rem); }
+h3 { font-size: 1.3rem; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; }
+
+.container { width: min(var(--max), 100% - 2.5rem); margin-inline: auto; }
+.narrow { width: min(820px, 100% - 2.5rem); margin-inline: auto; }
+.section { padding: clamp(4rem, 9vw, 7rem) 0; }
+.section--cream { background: var(--cream); }
+.section--sky { background: var(--sky); }
+.section--dark { background: var(--navy) var(--stripes); color: #d9e4ef; }
+.section--dark h2, .section--dark h3 { color: var(--white); }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--blue-mid); margin-bottom: 1rem;
+}
+.eyebrow::before { content: ''; width: 22px; height: 3px; border-radius: 3px; background: var(--orange); }
+.section--dark .eyebrow, .on-dark .eyebrow { color: var(--orange); }
+.lead { font-size: clamp(1.08rem, 1.6vw, 1.22rem); color: var(--muted); max-width: 62ch; }
+.section--dark .lead { color: #c2d2e3; }
+
+.section-head { max-width: 720px; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.section-head.center { margin-inline: auto; }
+.section-head.center .lead { margin-inline: auto; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  padding: 0.95rem 1.6rem; border-radius: 999px; border: 2px solid transparent;
+  font: inherit; font-weight: 800; font-size: 1rem; line-height: 1.1; text-decoration: none;
+  cursor: pointer; transition: transform 0.15s, background 0.15s, box-shadow 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+.btn--orange { background: var(--orange); color: var(--white); box-shadow: 0 10px 24px -12px rgba(236, 104, 44, 0.8); }
+.btn--orange:hover { background: var(--orange-dark); }
+.btn--blue { background: var(--blue); color: var(--white); }
+.btn--blue:hover { background: var(--navy); }
+.btn--outline { border-color: currentColor; color: var(--navy); background: transparent; }
+.btn--ghost { border-color: rgba(255, 255, 255, 0.45); color: var(--white); background: transparent; }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.btn--block { width: 100%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+
+/* ── Cards & grids ── */
+.grid { display: grid; gap: clamp(1rem, 2.5vw, 1.6rem); }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(1.4rem, 3vw, 2rem);
+}
+
+.icon-badge {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px;
+  background: var(--sky); color: var(--blue);
+}
+.icon-badge svg { width: 28px; height: 28px; }
+
+.check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.check-list li { display: flex; gap: 0.7rem; align-items: flex-start; }
+.check-list li::before {
+  content: ''; flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%;
+  background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+.tag-list li { padding: 0.45rem 0.95rem; border-radius: 999px; background: var(--sky); color: var(--navy); font-weight: 700; font-size: 0.9rem; }
+
+/* ── Forms (used by LeadForm.jsx and OptInForm.jsx) ── */
+.form { display: grid; gap: 1rem; }
+.form label { display: grid; gap: 0.35rem; font-weight: 700; font-size: 0.92rem; color: var(--navy); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+.form input, .form select, .form textarea {
+  width: 100%; padding: 0.85rem 1rem; border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+  font: inherit; font-weight: 500; color: var(--ink); background: #fbfcfe;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form input:focus, .form select:focus, .form textarea:focus {
+  outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 4px rgba(58, 116, 168, 0.15); background: var(--white);
+}
+.form textarea { resize: vertical; min-height: 110px; }
+.form-fine { margin: 0; font-size: 0.82rem; color: var(--muted); text-align: center; }
+.form-fine a { color: inherit; }
+
+/* ── Small helpers ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.skip-link { position: absolute; left: 1rem; top: -100px; z-index: 10000; background: var(--navy); color: var(--white); padding: 0.6rem 1rem; border-radius: 10px; font-weight: 700; }
+.skip-link:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ── Long-form text (blog posts, legal pages) ── */
+.prose { width: min(760px, 100% - 2.5rem); margin-inline: auto; }
+.prose h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin-top: 2.2rem; }
+.prose h3 { margin-top: 1.6rem; }
+.prose ul { padding-left: 1.2rem; }
+.prose li + li { margin-top: 0.35rem; }
+.rounded-img { border-radius: var(--radius); }
+.pill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+.legal-meta { color: var(--muted); font-size: 0.92rem; }

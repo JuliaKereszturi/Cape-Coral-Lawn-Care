@@ -1,0 +1,44 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { SITE } from '../../config/site.js';
+import { SERVICES } from '../../data/services.js';
+---
+
+<MainLayout
+  title="Lawn Care & Landscaping Services in Cape Coral, FL"
+  description="Lawn mowing, cleanup, landscaping, irrigation, seeding, mulch and rock, plant care, tree installation, weeding, trimming and power washing in Cape Coral, FL."
+>
+  <PageHero
+    eyebrow="What we do"
+    title="Lawn care & landscaping services"
+    subtitle="From the weekly cut to complete landscape makeovers, one local team handles it all."
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        {SERVICES.map((s) => <ServiceCard service={s} />)}
+        <div class="custom-card">
+          <span class="icon-badge"><Icon name="sun" /></span>
+          <h3>Need a personalized quote?</h3>
+          <p>Looking for something not listed here? Ask us. If it's outdoors, there's a good chance we can help.</p>
+          <a class="btn btn--orange" href={SITE.phoneHref}><Icon name="phone" /> Call for a free quote</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</MainLayout>
+
+<style>
+  .custom-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 1.8rem; border-radius: var(--radius); background: var(--navy) var(--stripes); color: #d5e0ec; }
+  .custom-card h3 { color: var(--white); margin: 0.9rem 0 0; }
+  .custom-card .icon-badge { background: var(--orange); color: var(--white); }
+  .custom-card p { margin: 0.2rem 0 1.2rem; }
+</style>

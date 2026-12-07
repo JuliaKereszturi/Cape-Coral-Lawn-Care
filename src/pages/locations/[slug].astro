@@ -1,0 +1,149 @@
+---
+// One page per service area, built from src/data/locations.js
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import PricingTable from '../../components/PricingTable.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config/site.js';
+import { LOCATIONS } from '../../data/locations.js';
+import { SERVICES, FEATURED_SERVICES } from '../../data/services.js';
+import { BUSINESS_ID } from '../../lib/schema.js';
+
+export function getStaticPaths() {
+  return LOCATIONS.map((loc) => ({ params: { slug: loc.slug }, props: { loc } }));
+}
+
+const { loc } = Astro.props;
+const place = loc.name.replace(/ – .*/, '');
+const path = `/locations/${loc.slug}/`;
+const intro = loc.intro || [
+  `Cape Coral Lawn Care brings dependable mowing, cleanup, landscaping and yard maintenance to homes and businesses in ${place}.`,
+  `We're a local team based in Cape Coral, and we give ${place} properties the same honest pricing and attention to detail we give our own neighborhood.`,
+];
+const others = LOCATIONS.filter((l) => l.slug !== loc.slug);
+const schema = {
+  '@type': 'Service',
+  '@id': `${SITE.url}${path}#service`,
+  name: `Lawn care in ${place}, FL`,
+  serviceType: 'Lawn care',
+  url: `${SITE.url}${path}`,
+  provider: { '@id': BUSINESS_ID },
+  areaServed: { '@type': 'Place', name: `${place}, FL` },
+};
+---
+
+<MainLayout
+  title={`Lawn Care in ${place}, FL`}
+  description={`Lawn care in ${place}, FL: mowing, edging, cleanup, landscaping and maintenance from Cape Coral Lawn Care, a trusted local team. Free quotes.`}
+  pageSchema={schema}
+>
+  <PageHero
+    eyebrow="Service area"
+    title={`Lawn care in ${place}, Florida`}
+    subtitle={loc.short}
+    crumbs={[{ label: 'Locations', href: '/locations/' }, { label: loc.name }]}
+  />
+
+  <section class="section">
+    <div class="container local">
+      <div>
+        <span class="eyebrow">{loc.tagline ? SITE.tagline : 'Local lawn care'}</span>
+        <h2>{loc.tagline || `Your ${place} lawn, handled.`}</h2>
+        {intro.map((p) => <p class="lead">{p}</p>)}
+        <div class="btn-row local__cta">
+          <button type="button" class="btn btn--blue" data-open-quote>Get a free quote <Icon name="arrow" /></button>
+          <a class="btn btn--outline" href={SITE.phoneHref}><Icon name="phone" /> {SITE.phone}</a>
+        </div>
+      </div>
+      <div class="local__panel">
+        {loc.list ? (
+          <>
+            <h3>{loc.listHeading}</h3>
+            <ul class="check-list">{loc.list.map((i) => <li>{i}</li>)}</ul>
+          </>
+        ) : (
+          <>
+            <h3>What we do in {place}</h3>
+            <ul class="check-list">
+              <li>Weekly & bi-weekly mowing plans</li>
+              <li>Edging, trimming & cleanup</li>
+              <li>Weeding, mulch & rock beds</li>
+              <li>Irrigation checks & repair</li>
+              <li>Landscaping & tree work</li>
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {loc.sections && (
+    <section class="section section--cream">
+      <div class="container">
+        <div class="grid grid-3">
+          {loc.sections.map((s) => (
+            <div class="card fact">
+              <span class="icon-badge"><Icon name="sun" /></span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Services in {place}</span>
+        <h2>Popular services near you</h2>
+      </div>
+      <div class="grid grid-3">
+        {FEATURED_SERVICES.map((s) => <ServiceCard service={s} />)}
+      </div>
+      <p class="more-services">
+        Also available: {SERVICES.filter((s) => !s.featured).map((s, i, a) => (
+          <><a href={`/services/${s.slug}/`}>{s.title}</a>{i < a.length - 1 ? ', ' : '.'}</>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--sky">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Pricing</span>
+        <h2>Simple plans for {place} homes</h2>
+      </div>
+      <PricingTable />
+    </div>
+  </section>
+
+  <section class="section other-areas">
+    <div class="container">
+      <h2>Other areas we serve</h2>
+      <ul>
+        {others.map((l) => <li><a href={`/locations/${l.slug}/`}>{l.name}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</MainLayout>
+
+<style>
+  .local { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .local__cta { margin-top: 1.5rem; }
+  .local__panel { padding: 2rem; border-radius: var(--radius); background: var(--sky); }
+  .fact .icon-badge { margin-bottom: 1rem; }
+  .fact p { color: var(--muted); margin: 0; }
+  .more-services { margin-top: 2rem; color: var(--muted); }
+  .other-areas { padding-top: 0; }
+  .other-areas h2 { font-size: 1.6rem; }
+  .other-areas ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; list-style: none; padding: 0; margin: 0; }
+  .other-areas a { font-weight: 700; }
+  @media (max-width: 900px) { .local { grid-template-columns: 1fr; } }
+</style>

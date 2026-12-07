@@ -1,0 +1,29 @@
+---
+// Previous / Next + page numbers for the blog archives.
+// base = "/blog/" or "/blog/category/<slug>/"; numbered pages use pagePath(n).
+const { current, last, base = '/blog/', pagePath = (n) => `${base}page/${n}/` } = Astro.props;
+const href = (n) => (n <= 1 ? base : pagePath(n));
+const pages = Array.from({ length: last }, (_, i) => i + 1);
+---
+
+{last > 1 && (
+  <nav class="pager" aria-label="Blog pages">
+    {current > 1 ? <a class="pager__step" href={href(current - 1)} rel="prev">← Newer posts</a> : <span />}
+    <ol class="pager__nums">
+      {pages.map((n) => (
+        <li>
+          {n === current ? <span aria-current="page">{n}</span> : <a href={href(n)}>{n}</a>}
+        </li>
+      ))}
+    </ol>
+    {current < last ? <a class="pager__step" href={href(current + 1)} rel="next">Older posts →</a> : <span />}
+  </nav>
+)}
+
+<style>
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; }
+  .pager__step { font-weight: 700; text-decoration: none; color: var(--blue); }
+  .pager__nums { display: flex; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
+  .pager__nums a, .pager__nums span { display: grid; place-items: center; min-width: 2.4rem; height: 2.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; color: var(--navy); border: 1px solid var(--line); }
+  .pager__nums span[aria-current] { background: var(--blue); color: var(--white); border-color: var(--blue); }
+</style>

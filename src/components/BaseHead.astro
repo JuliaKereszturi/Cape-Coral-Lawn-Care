@@ -1,0 +1,55 @@
+---
+// Everything in <head> (SOP §8.1): title, description, trailing-slash canonical,
+// OpenGraph, robots, favicons, <ClientRouter /> and the JSON-LD @graph.
+import { ClientRouter } from 'astro:transitions';
+import { SITE } from '../config/site.js';
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.ogImage,
+  type = 'website',
+  noindex = false,
+  graph = [],
+} = Astro.props;
+
+// Canonical always ends in "/" and always uses the live domain (never wp. or a Vercel preview URL)
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(path, SITE.url).href;
+const ogImage = new URL(image, SITE.url).href;
+
+// Staging protection: set PUBLIC_NOINDEX=true on preview/staging deployments only
+const envNoindex = /^(1|true|yes)/i.test(String(import.meta.env.PUBLIC_NOINDEX || ''));
+const robots = noindex || envNoindex ? 'noindex,follow' : 'index,follow';
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonical} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#265b8b" />
+
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<ClientRouter />
+
+<script type="application/ld+json" set:html={jsonLd} />

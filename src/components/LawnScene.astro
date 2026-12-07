@@ -1,0 +1,71 @@
+---
+// Decorative illustration: a freshly striped Cape Coral lawn with a palm and a ranch home.
+// Shown where a photo would go. Swap for a real photo any time.
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 600 480" role="img" aria-label="Illustration of a freshly mowed, striped lawn in front of a Florida home with a palm tree">
+  <defs>
+    <linearGradient id="ls-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff1f4" />
+      <stop offset="1" stop-color="#f6f3ea" />
+    </linearGradient>
+    <clipPath id="ls-clip"><rect width="600" height="480" rx="28" /></clipPath>
+  </defs>
+  <g clip-path="url(#ls-clip)">
+    <rect width="600" height="480" fill="url(#ls-sky)" />
+    <circle cx="480" cy="92" r="46" fill="#ffd66b" />
+    <circle cx="480" cy="92" r="70" fill="#ffd66b" opacity=".18" />
+    <path d="M60 92c18-10 40-8 52 4 16-6 34 2 36 16H48c-2-8 4-16 12-20Z" fill="#fff" opacity=".9" />
+    <path d="M300 60c14-8 30-6 40 4 12-4 26 2 28 12h-80c-2-6 4-12 12-16Z" fill="#fff" opacity=".8" />
+
+    <!-- house -->
+    <g transform="translate(250 150)">
+      <path d="M-10 70 115 6l125 64Z" fill="#c8664a" />
+      <path d="M-10 70 115 6l125 64" fill="none" stroke="#a9513a" stroke-width="5" stroke-linejoin="round" />
+      <rect x="8" y="68" width="214" height="104" fill="#f7efe1" />
+      <rect x="8" y="68" width="214" height="10" fill="#e8dcc6" />
+      <rect x="30" y="98" width="48" height="40" rx="4" fill="#8fc6d2" stroke="#fff" stroke-width="4" />
+      <rect x="152" y="98" width="48" height="40" rx="4" fill="#8fc6d2" stroke="#fff" stroke-width="4" />
+      <rect x="96" y="106" width="38" height="66" rx="4" fill="#265b8b" />
+      <circle cx="126" cy="142" r="3" fill="#ec682c" />
+    </g>
+
+    <!-- palm -->
+    <g transform="translate(130 120)">
+      <path d="M38 230c-6-60 2-130 26-196" stroke="#8a6a46" stroke-width="13" stroke-linecap="round" fill="none" />
+      <path d="M38 230c-6-60 2-130 26-196" stroke="#a8845a" stroke-width="4" stroke-dasharray="3 11" fill="none" />
+      <g fill="#2f8a5b">
+        <path d="M64 34c-40-22-78-14-100 12 34-12 66-10 100-12Z" />
+        <path d="M64 34c-26-36-62-44-92-30 36 2 64 14 92 30Z" />
+        <path d="M64 34c18-40 54-54 90-44-34 10-62 24-90 44Z" />
+        <path d="M64 34c40-14 78-2 98 26-34-16-66-20-98-26Z" />
+        <path d="M64 34c10 34 2 66-22 90 10-34 14-62 22-90Z" fill="#1d6b45" />
+        <path d="M64 34c26 22 34 56 24 88-6-34-14-62-24-88Z" fill="#1d6b45" />
+      </g>
+    </g>
+
+    <!-- shrubs -->
+    <g fill="#1d6b45">
+      <ellipse cx="262" cy="322" rx="34" ry="20" />
+      <ellipse cx="300" cy="326" rx="26" ry="16" fill="#2f8a5b" />
+      <ellipse cx="438" cy="322" rx="34" ry="20" />
+      <ellipse cx="474" cy="326" rx="24" ry="15" fill="#2f8a5b" />
+    </g>
+    <circle cx="282" cy="312" r="5" fill="#ff8a6b" /><circle cx="456" cy="314" r="5" fill="#ffd66b" />
+
+    <!-- striped lawn -->
+    <path d="M0 330h600v150H0z" fill="#3e9a62" />
+    <g fill="#5fb878">
+      <path d="M-40 480 60 330h70L40 480Z" />
+      <path d="M120 480 200 330h70L240 480Z" />
+      <path d="M320 480 340 330h70l50 150Z" />
+      <path d="M520 480 480 330h70l110 150Z" />
+    </g>
+    <!-- walkway -->
+    <path d="M356 330h28l40 150h-108Z" fill="#efe6d4" />
+    <path d="M356 330h28l40 150h-108Z" fill="none" stroke="#e0d3ba" stroke-width="3" />
+    <!-- edge line -->
+    <path d="M0 330h600" stroke="#2c7a4b" stroke-width="5" />
+  </g>
+</svg>

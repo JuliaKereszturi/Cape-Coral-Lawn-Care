@@ -1,0 +1,37 @@
+---
+// Shared body for /blog/, /blog/page/N/ and /blog/category/<slug>/ archives.
+import PageHero from '../PageHero.astro';
+import BlogCard from './BlogCard.astro';
+import Pagination from './Pagination.astro';
+
+const { posts, categories = [], current = 1, last = 1, base = '/blog/', pagePath, activeCategory, eyebrow = 'Blog', title, subtitle } = Astro.props;
+---
+
+<PageHero eyebrow={eyebrow} title={title} subtitle={subtitle} showCta={false} crumbs={[{ label: 'Blog' }]} />
+
+<section class="section">
+  <div class="container">
+    {categories.length > 1 && (
+      <ul class="pill-list blog-cats" aria-label="Categories">
+        <li><a href="/blog/" class:list={{ active: !activeCategory }}>All</a></li>
+        {categories.map((c) => (
+          <li><a href={`/blog/category/${c.slug}/`} class:list={{ active: activeCategory === c.slug }}>{c.name}</a></li>
+        ))}
+      </ul>
+    )}
+
+    <div class="grid grid-3">
+      {posts.map((post) => <BlogCard post={post} />)}
+    </div>
+    {posts.length === 0 && <p class="center">No posts yet. Check back soon.</p>}
+
+    <Pagination current={current} last={last} base={base} pagePath={pagePath} />
+  </div>
+</section>
+
+<style>
+  .blog-cats { margin-bottom: 2rem; }
+  .blog-cats li { padding: 0; background: none; }
+  .blog-cats a { display: block; padding: 0.45rem 1rem; border-radius: 999px; background: var(--sky); color: var(--navy); font-weight: 700; text-decoration: none; }
+  .blog-cats a.active { background: var(--navy); color: var(--white); }
+</style>

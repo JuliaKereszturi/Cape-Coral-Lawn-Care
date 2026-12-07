@@ -1,0 +1,35 @@
+---
+// "Free Quote" popup. Any element with data-open-quote opens it.
+import QuoteForm from './QuoteForm.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site.js';
+---
+
+<dialog id="quote-modal" class="quote-modal" aria-labelledby="quote-modal-title">
+  <div class="quote-modal__inner">
+    <button type="button" class="quote-modal__close" aria-label="Close" data-close-quote><Icon name="close" /></button>
+    <span class="eyebrow">Free, no-obligation</span>
+    <h2 id="quote-modal-title">Get your free lawn care quote</h2>
+    <p class="muted">Tell us a little about your yard. Prefer to talk? Call <a href={SITE.phoneHref}>{SITE.phone}</a>.</p>
+    <QuoteForm compact={true} />
+  </div>
+</dialog>
+
+<style>
+  .quote-modal { width: min(560px, 94vw); max-height: 92vh; padding: 0; border: 0; border-radius: 26px; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.45); }
+  .quote-modal::backdrop { background: rgba(22, 58, 92, 0.6); backdrop-filter: blur(3px); }
+  .quote-modal__inner { position: relative; padding: clamp(1.5rem, 4vw, 2.4rem); border-top: 8px solid var(--orange); }
+  .quote-modal h2 { font-size: clamp(1.6rem, 3vw, 2rem); }
+  .quote-modal__close { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--sky); color: var(--navy); cursor: pointer; }
+</style>
+
+<script>
+  // Delegated on document and looked up per click, so it keeps working after page swaps
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const modal = document.getElementById('quote-modal');
+    if (!t || !modal) return;
+    if (t.closest('[data-open-quote]')) { e.preventDefault(); modal.showModal(); }
+    if (t.closest('[data-close-quote]') || t === modal) modal.close();
+  });
+</script>

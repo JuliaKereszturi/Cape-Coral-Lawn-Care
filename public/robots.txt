@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://capecorallawncare.com/sitemap-index.xml

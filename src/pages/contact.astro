@@ -1,0 +1,44 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site.js';
+---
+
+<MainLayout title="Contact Us | Free Lawn Care Quote in Cape Coral, FL" description="Contact Cape Coral Lawn Care for a free quote. Call (239) 323-0029, email team@capecorallawncare.com or send us a quick message.">
+  <PageHero eyebrow="Contact" title="Let's talk about your yard" subtitle="Free quotes, honest answers and a fast reply from our local team." crumbs={[{ label: 'Contact' }]} showCta={false} />
+
+  <section class="section">
+    <div class="container contact">
+      <div class="contact__card">
+        <h2>Request a free quote</h2>
+        <p class="muted">Tell us about your property and what you need. Our office will reach out shortly.</p>
+        <QuoteForm />
+      </div>
+      <div class="contact__info">
+        <a href={SITE.phoneHref} class="info"><span class="icon-badge"><Icon name="phone" /></span><span><small>Call or text</small>{SITE.phone}</span></a>
+        <a href={`mailto:${SITE.email}`} class="info"><span class="icon-badge"><Icon name="mail" /></span><span><small>Email</small>{SITE.email}</span></a>
+        <a href={SITE.mapUrl} target="_blank" rel="noopener" class="info"><span class="icon-badge"><Icon name="pin" /></span><span><small>Office</small>{SITE.address}</span></a>
+        <a href={SITE.portalUrl} target="_blank" rel="noopener" class="info"><span class="icon-badge"><Icon name="user" /></span><span><small>Existing customers</small>Customer Portal</span></a>
+        <div class="contact__note">
+          <h3>Same-day service</h3>
+          <p>Need it today? Call early. We fit same-day jobs in whenever the schedule allows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .contact { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .contact__card { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 26px; border: 1px solid var(--line); border-top: 8px solid var(--orange); box-shadow: var(--shadow); }
+  .contact__info { display: grid; gap: 0.9rem; }
+  .info { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; border-radius: 18px; border: 1px solid var(--line); color: var(--navy); font-weight: 800; text-decoration: none; overflow-wrap: anywhere; }
+  .info:hover { border-color: var(--blue-mid); background: var(--sky); }
+  .info small { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .contact__note { padding: 1.5rem; border-radius: 18px; background: var(--navy) var(--stripes); color: #d5e0ec; }
+  .contact__note h3 { color: var(--orange); margin-bottom: 0.3rem; }
+  .contact__note p { margin: 0; }
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+</style>
