@@ -10,3 +10,4 @@
     { "source": "/wp-login.php", "destination": "https://wp.capecorallawncare.com/wp-login.php", "statusCode": 302 }
   ]
 }
+

@@ -21,15 +21,16 @@ git init && git add -A && git commit -m "Cape Coral Lawn Care site"
 git remote add origin https://github.com/<you>/capecorallawncare.git
 git push -u origin main
 ```
+
 In Vercel: **Add New → Project → import the repo** (framework: Astro). Then
 **Settings → Environment Variables**:
 
-| Name | Value |
-|---|---|
-| `PUBLIC_WORDPRESS_API_URL` | `https://wp.capecorallawncare.com/graphql` |
-| `PUBLIC_BLOG_SOURCE` | empty for now → `wordpress` once WP has your posts |
-| `PUBLIC_GOOGLE_ADS_ID` / `PUBLIC_GOOGLE_ADS_CONVERSION` / `PUBLIC_META_PIXEL_ID` | optional |
-| `PUBLIC_NOINDEX` | `true` on **Preview only**, never Production |
+| Name                                                                             | Value                                              |
+| -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `PUBLIC_WORDPRESS_API_URL`                                                       | `https://wp.capecorallawncare.com/graphql`         |
+| `PUBLIC_BLOG_SOURCE`                                                             | empty for now → `wordpress` once WP has your posts |
+| `PUBLIC_GOOGLE_ADS_ID` / `PUBLIC_GOOGLE_ADS_CONVERSION` / `PUBLIC_META_PIXEL_ID` | optional                                           |
+| `PUBLIC_NOINDEX`                                                                 | `true` on **Preview only**, never Production       |
 
 Redeploy after changing variables.
 
@@ -50,6 +51,7 @@ Redeploy after changing variables.
    activate it after capecorallawncare.com points to Vercel.
 
 ### Gravity Forms to create
+
 IDs are set in `src/config/site.js → SITE.gravityForms`. Match them to your forms
 (hover a form for its ID, click a field for its ID).
 
@@ -64,18 +66,19 @@ Turn off Gravity Forms' own "Anti-spam honeypot" on both forms (the site has its
 
 ## 4. Where to change things
 
-| What | File |
-|---|---|
-| Phone, email, address, socials, form IDs, tracking | `src/config/site.js` |
-| Services (11 pages) | `src/data/services.js` |
-| Service areas (17 pages) | `src/data/locations.js` |
-| Pricing, home FAQ, values | `src/data/home.js` |
-| Colors & fonts | `src/styles/global.css` (top) |
-| Your real logo | drop `logo.webp`/`.png`/`.svg` into `src/assets/brand/` |
-| A hero photo | drop `hero.jpg`/`.webp` into `src/assets/images/` |
-| Legal pages | `src/pages/privacy-policy.astro`, `terms-of-service.astro`, `mobile-terms.astro` |
+| What                                               | File                                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Phone, email, address, socials, form IDs, tracking | `src/config/site.js`                                                             |
+| Services (11 pages)                                | `src/data/services.js`                                                           |
+| Service areas (17 pages)                           | `src/data/locations.js`                                                          |
+| Pricing, home FAQ, values                          | `src/data/home.js`                                                               |
+| Colors & fonts                                     | `src/styles/global.css` (top)                                                    |
+| Your real logo                                     | drop `logo.webp`/`.png`/`.svg` into `src/assets/brand/`                          |
+| A hero photo                                       | drop `hero.jpg`/`.webp` into `src/assets/images/`                                |
+| Legal pages                                        | `src/pages/privacy-policy.astro`, `terms-of-service.astro`, `mobile-terms.astro` |
 
 ## 5. Launch checklist (SOP §11)
+
 - [ ] Quote form → `/thankyou/` → entry in Gravity Forms
 - [ ] Opt-in form → entry with the checked consent(s)
 - [ ] Mobile menu: Services/Locations panels, back, links close the drawer
