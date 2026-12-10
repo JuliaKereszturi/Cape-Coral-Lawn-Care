@@ -1,21 +1,52 @@
 ---
-// Free-quote form wrapper used everywhere (hero, contact page, popup, service pages).
-// The form itself is the React island in LeadForm.jsx.
-//   PUBLIC_WORDPRESS_API_URL=https://wp.capecorallawncare.com/graphql   (.env and Vercel)
-import LeadForm from './LeadForm.jsx';
-import { SITE } from '../config/site.js';
-import { SERVICES } from '../data/services.js';
+// Free-quote form used everywhere (homepage, contact page, popup, service pages, footer).
+// It's the HubSpot embed form. Each copy gets its own id, so several can sit on one page.
+// Old props (compact, submitLabel, defaultService) are still accepted so no other page needs changing.
+const { compact = false } = Astro.props;
 
-const { compact = false, submitLabel, defaultService = '' } = Astro.props;
-const endpoint = import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL || import.meta.env.PUBLIC_WORDPRESS_API_URL || '';
+const portalId = '44020490';
+const formId = '99a72333-6d9f-45be-bf41-2ca11cc7fe11';
+const region = 'na1';
+const uid = 'hs-form-' + Math.random().toString(36).slice(2, 9);
 ---
 
-<LeadForm
-  client:visible
-  endpoint={endpoint}
-  config={SITE.gravityForms.quote}
-  services={SERVICES.map((s) => s.title)}
-  compact={compact}
-  submitLabel={submitLabel}
-  defaultService={defaultService}
-/>
+<div id={uid} class:list={['hs-form-wrap', { 'hs-form-wrap--compact': compact }]}></div>
+
+<script is:inline define:vars={{ uid, portalId, formId, region }}>
+  (function () {
+    function make() {
+      window.hbspt.forms.create({ region: region, portalId: portalId, formId: formId, target: '#' + uid });
+    }
+    if (window.hbspt) return make();
+    var existing = document.querySelector('script[src*="js.hsforms.net/forms/embed/v2.js"]');
+    if (existing) return existing.addEventListener('load', make);
+    var s = document.createElement('script');
+    s.src = 'https://js.hsforms.net/forms/embed/v2.js';
+    s.charset = 'utf-8';
+    s.onload = make;
+    document.head.appendChild(s);
+  })();
+</script>
+
+<style>
+  /* Make the HubSpot form match the site */
+  .hs-form-wrap { min-height: 320px; }
+  .hs-form-wrap :global(fieldset) { max-width: none !important; }
+  .hs-form-wrap :global(.hs-form-field) { margin-bottom: 1rem; }
+  .hs-form-wrap :global(label) { display: block; margin-bottom: 0.35rem; font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+  .hs-form-wrap :global(.hs-input:not([type='checkbox']):not([type='radio'])) {
+    width: 100% !important; box-sizing: border-box; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 12px;
+    font: inherit; color: var(--ink); background: #f8fafc;
+  }
+  .hs-form-wrap :global(.hs-input:focus) { outline: 2px solid var(--orange); outline-offset: 1px; background: #ffffff; }
+  .hs-form-wrap :global(textarea.hs-input) { min-height: 110px; }
+  .hs-form-wrap :global(.hs-error-msg) { color: #b42318; font-size: 0.85rem; font-weight: 600; }
+  .hs-form-wrap :global(.hs-error-msgs) { list-style: none; padding: 0; margin: 0.3rem 0 0; }
+  .hs-form-wrap :global(.hs-button) {
+    width: 100%; padding: 1rem 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--orange); color: #ffffff; font: inherit; font-weight: 800; font-size: 1.05rem;
+  }
+  .hs-form-wrap :global(.hs-button:hover) { background: var(--orange-dark); }
+  .hs-form-wrap :global(.legal-consent-container) { font-size: 0.8rem; color: var(--muted); }
+  .hs-form-wrap :global(.submitted-message) { font-weight: 700; color: var(--navy); }
+</style>
