@@ -3,9 +3,20 @@ import MainLayout from '../layouts/MainLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import LawnScene from '../components/LawnScene.astro';
-import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
 import { VALUES } from '../data/home.js';
 import { SITE } from '../config/site.js';
+
+// The crew. Photos live in src/assets/images/.
+// photo = the file name WITHOUT .jpg/.jpeg/.png at the end.
+// role is optional: leave it out and nothing shows under the name.
+const CREW = [
+  { photo: 'CCLC-Brett'},
+  { photo: 'CCLC-Jonathan'},
+  { photo: 'CCLC-Photo'},
+  { photo: 'CCLC-Photo2'},
+  { photo: 'Tyler-CCLC'},
+];
 ---
 
 <MainLayout
@@ -41,6 +52,34 @@ import { SITE } from '../config/site.js';
     </div>
   </section>
 
+  <!-- Meet the crew -->
+  <section class="section section--sky">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Meet the crew</span>
+        <h2>The faces you'll see in your yard</h2>
+        <p class="lead">The same friendly, local people, week after week.</p>
+      </div>
+      <ul class="crew">
+        {CREW.map((c) => (
+          <li class="crew__card">
+            <div class="crew__photo">
+              <Photo
+                name={c.photo}
+                alt={c.role ? `${c.name}, ${c.role}` : `${c.name}, Cape Coral Lawn Care`}
+                label={`${c.name} photo`}
+                ratio="4 / 5"
+                tone="sand"
+                sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 20vw"
+              />
+            </div>
+          
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <section class="section section--cream">
     <div class="container">
       <div class="section-head center">
@@ -73,6 +112,16 @@ import { SITE } from '../config/site.js';
   .about { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
   .about p { color: #34405a; }
   .about__scene { width: 100%; height: auto; border-radius: 28px; box-shadow: var(--shadow); }
+
+  /* Crew */
+  .crew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; }
+  .crew__card { background: var(--white); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; }
+  .crew__card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .crew__photo { overflow: hidden; }
+  .crew__info { padding: 1rem 1.1rem 1.2rem; text-align: center; }
+  .crew__info strong { display: block; color: var(--navy); font-size: 1.05rem; }
+  .crew__info span { display: block; margin-top: 0.2rem; font-size: 0.9rem; font-weight: 700; color: var(--orange-dark); }
+
   .value-card .icon-badge { margin-bottom: 1rem; }
   .value-card p { color: var(--muted); margin: 0; }
   .contact-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -81,5 +130,10 @@ import { SITE } from '../config/site.js';
   .contact-strip a:hover :global(svg), .contact-strip a:hover small { color: var(--white); }
   .contact-strip :global(svg) { color: var(--blue); flex: none; }
   .contact-strip small { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  @media (max-width: 1100px) { .crew { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 900px) { .about, .contact-strip { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+    .crew :global(.photo--empty small) { display: none; }
+  }
 </style>
