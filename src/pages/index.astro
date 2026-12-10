@@ -1,27 +1,37 @@
 ---
-import { Image } from 'astro:assets';
+// Home page: design direction A ("Coastal Clean").
+// Photos: drop files into src/assets/images/ with the names below (hero.jpg, team.jpg, work-1.jpg …).
 import MainLayout from '../layouts/MainLayout.astro';
 import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
 import QuoteForm from '../components/QuoteForm.astro';
 import PricingTable from '../components/PricingTable.astro';
 import FaqList from '../components/FaqList.astro';
-import CtaBand from '../components/CtaBand.astro';
-import LawnScene from '../components/LawnScene.astro';
 import { SITE } from '../config/site.js';
 import { SERVICES, getService } from '../data/services.js';
 import { LOCATIONS } from '../data/locations.js';
 import { HOME_FAQS, VALUES } from '../data/home.js';
 import { faqSchema } from '../lib/schema.js';
 
-// Optional hero photo: add src/assets/images/hero.jpg (or .webp) and it appears behind the hero
-const heroFiles = import.meta.glob('../assets/images/hero.{jpg,jpeg,png,webp,avif}', { eager: true });
-const heroPhoto = Object.values(heroFiles)[0]?.default;
+const valueIcons = ['pin', 'star', 'user', 'calendar'];
 
-const pillars = [
-  { title: 'Mowing & Trimming', text: 'Expert cuts at affordable prices, with edging and cleanup every visit.', service: getService('lawn-mowing-maintenance') },
-  { title: 'Weeding & Plant Care', text: 'We pull the weeds, keep them from coming back and keep your beds tidy.', service: getService('weeding-maintenance') },
-  { title: 'Maintenance & More', text: 'Rock, mulch, irrigation, trees, power washing and much more.', service: getService('mulch-and-rock-maintenance') },
+// Three photo cards. photo = file name in src/assets/images/
+const featured = [
+  { service: getService('lawn-mowing-maintenance'), photo: 'service-mowing', label: 'Mowing photo', tone: 'green' },
+  { service: getService('landscaping-design-and-maintenance'), photo: 'service-landscaping', label: 'Landscaping photo', tone: 'sand' },
+  { service: getService('irrigation-system-repair-maintenance'), photo: 'service-irrigation', label: 'Irrigation photo', tone: 'sky' },
 ];
+
+// Recent work gallery: the first one is the big tile
+const work = [
+  { photo: 'work-1', label: 'Before & after: full yard cleanup' },
+  { photo: 'work-2', label: 'Fresh mulch bed' },
+  { photo: 'work-3', label: 'Crisp driveway edging' },
+  { photo: 'work-4', label: 'Rock landscaping' },
+  { photo: 'work-5', label: 'Trimmed palms' },
+];
+
+const instagram = SITE.socials.find((s) => s.label === 'Instagram');
 ---
 
 <MainLayout
@@ -31,77 +41,107 @@ const pillars = [
 >
   <!-- HERO -->
   <section class="hero">
-    {heroPhoto && <Image class="hero__photo" src={heroPhoto} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />}
     <div class="container hero__inner">
       <div class="hero__copy">
-        <span class="eyebrow">Locally owned · Cape Coral, FL</span>
+        <span class="hero__pill"><span></span>Locally owned · Cape Coral, FL</span>
         <h1>Cape Coral lawn care you can <em>actually</em> trust.</h1>
-        <p class="lead">
-          We started Cape Coral Lawn Care by and for Cape Coral residents, to make lawn and outdoor maintenance
-          affordable, honest and dependable.
+        <p class="hero__lead">
+          Affordable, honest, dependable lawn care from a local team. Mowing, edging, weeding, landscaping, irrigation and more.
         </p>
         <div class="btn-row">
-          <a class="btn btn--orange" href="#pricing">See plans & pricing <Icon name="arrow" /></a>
-          <a class="btn btn--ghost" href={SITE.phoneHref}><Icon name="phone" /> {SITE.phone}</a>
+          <button type="button" class="btn btn--orange" data-open-quote>Get a Free Quote <Icon name="arrow" /></button>
+          <a class="btn btn--outline" href={SITE.phoneHref}><Icon name="phone" /> Call {SITE.phone}</a>
         </div>
         <ul class="hero__trust">
-          <li><Icon name="shield" size={20} /> Local, dependable crews</li>
-          <li><Icon name="calendar" size={20} /> Weekly & bi-weekly plans</li>
-          <li><Icon name="clock" size={20} /> Same-day when available</li>
+          <li><Icon name="check" size={18} /> Free quotes</li>
+          <li><Icon name="check" size={18} /> Straightforward pricing</li>
+          <li><Icon name="check" size={18} /> Same-day service when available</li>
         </ul>
       </div>
 
-      <div class="hero__card">
-        <div class="hero__card-head">
-          <h2>Get your free quote</h2>
-          <p>Plans from <strong>$109/mo</strong>. We'll reply fast.</p>
+      <div class="hero__media">
+        <div class="hero__photo">
+          <Photo name="hero" alt="A freshly mowed lawn in Cape Coral" label="Hero photo: your crew mowing a Cape Coral lawn" ratio="5 / 4" eager={true} />
         </div>
-        <QuoteForm compact={true} />
+        <div class="hero__badge">
+          <div class="hero__avatar">
+            <Photo name="owner" alt="Owner of Cape Coral Lawn Care" label="Owner" ratio="1 / 1" tone="sand" sizes="64px" />
+          </div>
+          <div>
+            <strong>Locally owned &amp; operated</strong>
+            <span>Your neighbors on SW 8th St</span>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="hero__mow" aria-hidden="true"></div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="values">
+    <div class="container values__grid">
+      {VALUES.map((v, i) => (
+        <div class="values__item">
+          <span class="values__icon"><Icon name={valueIcons[i] || 'check'} size={22} /></span>
+          <div>
+            <strong>{v.title}</strong>
+            <p>{v.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
   </section>
 
   <!-- SERVICES -->
-  <section class="section">
+  <section class="section" id="services">
     <div class="container">
-      <div class="section-head center">
-        <span class="eyebrow">What we do</span>
-        <h2>Cape Coral lawn care & maintenance services</h2>
-        <p class="lead">Everything your yard needs, from the weekly cut to the big projects, handled by one local team.</p>
+      <div class="head-row">
+        <div class="section-head">
+          <span class="eyebrow">What we do</span>
+          <h2>Everything your yard needs, one local team</h2>
+        </div>
+        <a class="head-row__link" href="/services/">View all {SERVICES.length} services <Icon name="arrow" size={18} /></a>
       </div>
 
-      <div class="pillars">
-        {pillars.map((p, i) => (
-          <a href={`/services/${p.service.slug}/`} class="pillar">
-            <span class="pillar__num">0{i + 1}</span>
-            <span class="icon-badge"><Icon name={p.service.icon} /></span>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-            <span class="pillar__more">Learn more <Icon name="arrow" size={18} /></span>
+      <div class="svc-cards">
+        {featured.map((f) => (
+          <a href={`/services/${f.service.slug}/`} class="svc-card">
+            <div class="svc-card__photo">
+              <Photo name={f.photo} alt={f.service.title} label={f.label} ratio="16 / 10" tone={f.tone} sizes="(max-width: 980px) 100vw, 33vw" />
+            </div>
+            <div class="svc-card__body">
+              <h3>{f.service.title}</h3>
+              <p>{f.service.short}</p>
+              <span class="svc-card__more">Learn more <Icon name="arrow" size={18} /></span>
+            </div>
           </a>
         ))}
       </div>
 
-      <div class="all-services">
-        <p>All services</p>
-        <ul>
-          {SERVICES.map((s) => (
-            <li><a href={`/services/${s.slug}/`}><Icon name={s.icon} size={18} /> {s.title}</a></li>
-          ))}
-        </ul>
-      </div>
+      <ul class="svc-chips">
+        {SERVICES.filter((s) => !featured.some((f) => f.service.slug === s.slug)).map((s) => (
+          <li><a href={`/services/${s.slug}/`}><Icon name={s.icon} size={18} /> {s.title}</a></li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <!-- CALL BAND -->
-  <section class="callband">
-    <div class="container callband__inner">
-      <div>
-        <h2>Give us a call & get a free quote</h2>
-        <p>Every yard is different. Call and get free, expert advice on the best way to care for yours.</p>
+  <!-- RECENT WORK -->
+  <section class="section work" id="work">
+    <div class="container">
+      <div class="head-row">
+        <div class="section-head">
+          <span class="eyebrow">Recent work</span>
+          <h2>Yards we've cared for around Cape Coral</h2>
+        </div>
+        {instagram && <a class="head-row__link" href={instagram.href} target="_blank" rel="noopener">Follow us on Instagram <Icon name="arrow" size={18} /></a>}
       </div>
-      <a class="btn btn--orange callband__btn" href={SITE.phoneHref}><Icon name="phone" /> Call {SITE.phone}</a>
+      <div class="work__grid">
+        {work.map((w, i) => (
+          <div class:list={['work__tile', { 'work__tile--big': i === 0 }]}>
+            <Photo name={w.photo} alt={w.label} label={w.label} ratio={i === 0 ? '1 / 1' : '4 / 3'} tone="dark" sizes={i === 0 ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 50vw, 25vw'} />
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -110,46 +150,33 @@ const pillars = [
     <div class="container">
       <div class="section-head center">
         <span class="eyebrow">Simple pricing</span>
-        <h2>Cape Coral lawn care pricing & plans</h2>
-        <p class="lead">Straightforward monthly plans with no surprises. Need something bigger? We'll quote it for free.</p>
+        <h2>Straightforward plans, no surprises</h2>
+        <p class="lead">Monthly plans with no surprises. Need something bigger? We'll quote it for free.</p>
       </div>
       <PricingTable />
       <p class="center muted pricing-note">Prices for typical residential lots. Larger properties are quoted individually.</p>
     </div>
   </section>
 
-  <!-- MISSION -->
-  <section class="section">
-    <div class="container mission">
-      <div class="mission__art">
-        <LawnScene class="mission__scene" />
-        <div class="mission__sticker">
-          <strong>Better than best.</strong>
-          <span>That's the standard for every lawn we touch.</span>
+  <!-- TEAM + QUOTE FORM -->
+  <section class="section" id="quote">
+    <div class="container team">
+      <div class="team__copy">
+        <div class="team__photo">
+          <Photo name="team" alt="The Cape Coral Lawn Care crew" label="Team photo: your crew with the truck" ratio="4 / 3" />
         </div>
-      </div>
-      <div>
         <span class="eyebrow">Who we are</span>
-        <h2>We're changing the way we keep our community beautiful.</h2>
+        <h2>{SITE.tagline}</h2>
         <p class="lead">
-          We're a group of Cape Coral locals offering a more reliable way to care for homes and businesses, built on years
-          of experience with Southwest Florida grass and plants.
+          We're a group of Cape Coral locals. We pay fair wages and offer ownership opportunities, so the people on your
+          lawn care how it turns out.
         </p>
-        <div class="values">
-          {VALUES.map((v) => (
-            <div class="value">
-              <span class="value__icon"><Icon name="leaf" size={18} /></span>
-              <div>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="btn-row">
-          <a class="btn btn--blue" href="/team/">Meet the team <Icon name="arrow" /></a>
-          <button type="button" class="btn btn--outline" data-open-quote>Contact us today</button>
-        </div>
+        <a class="btn btn--blue" href="/team/">Meet the team <Icon name="arrow" /></a>
+      </div>
+      <div class="team__form">
+        <h2>Get your free quote</h2>
+        <p>Plans from <strong>$109/mo</strong>. Our office will reach out shortly.</p>
+        <QuoteForm compact={true} />
       </div>
     </div>
   </section>
@@ -159,7 +186,7 @@ const pillars = [
     <div class="container">
       <div class="section-head center">
         <span class="eyebrow">Where we work</span>
-        <h2>Proudly serving Cape Coral & Lee County</h2>
+        <h2>Proudly serving Cape Coral &amp; Lee County</h2>
       </div>
       <ul class="areas__list">
         {LOCATIONS.map((l) => (
@@ -185,86 +212,94 @@ const pillars = [
     </div>
   </section>
 
-  <CtaBand />
 </MainLayout>
 
 <style>
   /* Hero */
-  .hero { position: relative; background: var(--stripes), var(--sunset); color: #d5e0ec; padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(5rem, 9vw, 7rem); overflow: hidden; isolation: isolate; }
-  .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.35; }
-  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 80% at 85% 10%, rgba(236, 104, 44, 0.16), transparent 60%), linear-gradient(90deg, rgba(22, 58, 92, 0.55) 25%, rgba(22, 58, 92, 0)); }
-  .hero__inner { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-  .hero h1 { color: var(--white); }
-  .hero h1 em { font-style: normal; color: #ff9a62; position: relative; white-space: nowrap; }
-  .hero h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.02em; height: 0.12em; border-radius: 99px; background: var(--orange); opacity: 0.35; }
-  .hero .lead { color: #d0dceb; margin-bottom: 2rem; }
-  .hero .eyebrow { color: #ffb48a; }
-  .hero__trust { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; list-style: none; padding: 0; margin: 2.2rem 0 0; font-weight: 700; color: var(--white); font-size: 0.95rem; }
-  .hero__trust li { display: inline-flex; align-items: center; gap: 0.45rem; }
-  .hero__trust :global(svg) { color: var(--orange); }
-  .hero__card { background: var(--white); border-radius: 28px; padding: clamp(1.4rem, 3vw, 2.1rem); color: var(--ink); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6); position: relative; }
-  .hero__card::before { content: ''; position: absolute; inset: -10px 24px auto; height: 20px; border-radius: 20px 20px 0 0; background: var(--orange); z-index: -1; }
-  .hero__card-head h2 { font-size: 1.7rem; margin-bottom: 0.2rem; }
-  .hero__card-head p { color: var(--muted); margin-bottom: 1.2rem; }
-  .hero__card-head strong { color: var(--blue); }
-  .hero__mow { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: var(--white); clip-path: polygon(0 60%, 6% 30%, 12% 55%, 18% 25%, 25% 50%, 32% 20%, 40% 45%, 48% 25%, 56% 55%, 64% 28%, 72% 50%, 80% 22%, 88% 48%, 94% 30%, 100% 50%, 100% 100%, 0 100%); }
+  .hero { background: var(--sky); padding: clamp(3rem, 7vw, 5.5rem) 0; }
+  .hero__inner { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .hero__pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--white); color: var(--blue); font-weight: 700; font-size: 0.9rem; }
+  .hero__pill span { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+  .hero h1 { margin: 1.3rem 0 0; font-size: clamp(2.5rem, 5.2vw, 4rem); line-height: 1.03; letter-spacing: -0.02em; }
+  .hero h1 em { font-style: normal; color: var(--orange); }
+  .hero__lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.55; color: #34405a; margin: 1.3rem 0 2rem; max-width: 34rem; }
+  .hero__trust { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+  .hero__trust li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .hero__trust svg { color: var(--orange); }
+  .hero__media { position: relative; }
+  .hero__photo { border-radius: 32px; overflow: hidden; box-shadow: var(--shadow); }
+  .hero__badge { position: absolute; left: -1.5rem; bottom: 2rem; display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1.2rem; border-radius: 20px; background: var(--white); box-shadow: var(--shadow); }
+  .hero__avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
+  .hero__avatar :global(.photo--empty) { padding: 0; font-size: 0.7rem; }
+  .hero__avatar :global(.photo--empty svg), .hero__avatar :global(.photo--empty small) { display: none; }
+  .hero__badge strong { display: block; color: var(--navy); }
+  .hero__badge span { font-size: 0.88rem; color: var(--muted); }
 
-  /* Services */
-  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
-  .pillar { position: relative; display: flex; flex-direction: column; padding: 2.2rem; border-radius: var(--radius); background: var(--cream); color: var(--ink); text-decoration: none; overflow: hidden; transition: transform 0.2s, background 0.2s; }
-  .pillar:hover { transform: translateY(-5px); background: var(--sky); }
-  .pillar__num { position: absolute; top: 1.2rem; right: 1.6rem; font-family: var(--font-display); font-size: 3.4rem; font-weight: 800; color: rgba(29, 107, 69, 0.12); line-height: 1; }
-  .pillar .icon-badge { background: var(--white); margin-bottom: 1.3rem; }
-  .pillar p { color: var(--muted); }
-  .pillar__more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 800; color: var(--blue); }
-  .all-services { margin-top: 2.5rem; padding: 1.6rem; border: 1px dashed var(--line); border-radius: var(--radius); }
-  .all-services p { margin: 0 0 0.9rem; font-weight: 800; color: var(--navy); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.12em; }
-  .all-services ul { display: flex; flex-wrap: wrap; gap: 0.55rem; list-style: none; margin: 0; padding: 0; }
-  .all-services a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.95rem; border-radius: 999px; background: var(--white); border: 1px solid var(--line); color: var(--navy); font-weight: 700; font-size: 0.92rem; text-decoration: none; }
-  .all-services a:hover { border-color: var(--blue-mid); background: var(--sky); }
-  .all-services :global(svg) { color: var(--blue-mid); }
+  /* Values */
+  .values { border-bottom: 1px solid var(--line); }
+  .values__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; padding-block: 2.4rem; }
+  .values__item { display: flex; gap: 0.9rem; }
+  .values__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fdebe2; color: var(--orange-dark); }
+  .values__item strong { display: block; color: var(--navy); line-height: 1.25; }
+  .values__item p { margin: 0.25rem 0 0; font-size: 0.88rem; line-height: 1.45; color: var(--muted); }
 
-  /* Call band */
-  .callband { background: var(--orange); }
-  .callband__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: clamp(2rem, 4vw, 2.8rem) 0; }
-  .callband h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 0.3rem; color: var(--white); }
-  .callband p { margin: 0; color: #fff3ec; font-weight: 600; }
-  .callband__btn { background: var(--navy); color: var(--white); box-shadow: none; font-size: 1.1rem; padding: 1.1rem 1.8rem; }
-  .callband__btn:hover { background: var(--blue); }
+  /* Section heads with a link on the right */
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: clamp(2rem, 4vw, 2.8rem); }
+  .head-row .section-head { margin-bottom: 0; }
+  .head-row__link { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 800; text-decoration: none; }
 
-  .pricing-note { margin-top: 2rem; font-size: 0.9rem; }
+  /* Service photo cards */
+  .svc-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .svc-card { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--white); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: transform 0.2s, box-shadow 0.2s; }
+  .svc-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .svc-card__photo { overflow: hidden; }
+  .svc-card__photo :global(img) { transition: transform 0.4s; }
+  .svc-card:hover .svc-card__photo :global(img) { transform: scale(1.04); }
+  .svc-card__body { display: flex; flex-direction: column; flex: 1; padding: 1.5rem; }
+  .svc-card h3 { margin: 0; font-size: 1.3rem; }
+  .svc-card p { color: var(--muted); margin: 0.5rem 0 1rem; }
+  .svc-card__more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 800; color: var(--orange); }
+  .svc-chips { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .svc-chips a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1rem; border-radius: 999px; background: var(--sky); color: var(--navy); font-weight: 700; font-size: 0.92rem; text-decoration: none; transition: background 0.2s, color 0.2s; }
+  .svc-chips a:hover { background: var(--orange); color: var(--white); }
 
-  /* Mission */
-  .mission { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
-  .mission__art { position: relative; }
-  .mission__scene { width: 100%; height: auto; border-radius: 28px; box-shadow: var(--shadow); }
-  .mission__sticker { position: absolute; left: -1rem; bottom: -1.5rem; max-width: 240px; padding: 1.1rem 1.3rem; border-radius: 20px; background: var(--navy); color: #d5e0ec; box-shadow: var(--shadow); font-size: 0.9rem; }
-  .mission__sticker strong { display: block; font-family: var(--font-display); color: var(--orange); font-size: 1.3rem; }
-  .values { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 1.6rem; margin: 2rem 0; }
-  .value { display: flex; gap: 0.8rem; }
-  .value__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: var(--white); }
-  .value h3 { font-size: 1.05rem; margin: 0.3rem 0 0.2rem; }
-  .value p { color: var(--muted); font-size: 0.93rem; margin: 0; }
+  /* Recent work */
+  .work { background: var(--navy) var(--stripes); }
+  .work h2 { color: var(--white); }
+  .work .eyebrow, .work .head-row__link { color: #ffb48a; }
+  .work__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .work__tile { border-radius: 22px; overflow: hidden; }
+  .work__tile :global(.photo) { height: 100%; }
+  .work__tile--big { grid-column: span 2; grid-row: span 2; }
 
-  /* Areas */
-  .areas__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; list-style: none; margin: 0 auto; padding: 0; max-width: 980px; }
-  .areas__list a { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.65rem 1.1rem; border-radius: 999px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-sm); }
-  .areas__list a:hover { background: var(--navy); color: var(--white); }
-  .areas__list :global(svg) { color: var(--blue-mid); }
+  /* Team + form */
+  .team { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .team__photo { border-radius: 28px; overflow: hidden; margin-bottom: 1.8rem; }
+  .team__copy h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .team__copy .lead { margin-bottom: 1.6rem; }
+  .team__form { padding: clamp(1.5rem, 3vw, 2.2rem); border-radius: 28px; background: var(--white); box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 8px solid var(--orange); }
+  .team__form h2 { font-size: 1.9rem; margin-bottom: 0.2rem; }
+  .team__form > p { color: var(--muted); }
 
-  /* FAQ */
-  .faq-wrap { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
-  .faq-wrap__head { position: sticky; top: 110px; }
+  /* Pricing, areas, FAQ (same as before) */
+  .pricing-note { margin-top: 1.5rem; font-size: 0.9rem; }
+  .areas__list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+  .areas__list a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.1rem; border-radius: 999px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; border: 1px solid var(--line); }
+  .areas__list a:hover { border-color: var(--orange); color: var(--orange-dark); }
+  .faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .faq-wrap__head .lead { margin-bottom: 1.6rem; }
 
   @media (max-width: 980px) {
-    .hero__inner, .mission, .faq-wrap { grid-template-columns: 1fr; }
-    .faq-wrap__head { position: static; }
-    .pillars { grid-template-columns: 1fr; }
-    .callband__inner { flex-direction: column; align-items: flex-start; }
-    .mission__sticker { left: 1rem; }
+    .hero__inner, .team, .faq-wrap { grid-template-columns: 1fr; }
+    .hero__badge { left: 1rem; bottom: 1rem; }
+    .values__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .svc-cards { grid-template-columns: 1fr; }
+    .work__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {
-    .values { grid-template-columns: 1fr; }
-    .hero h1 em { white-space: normal; }
+    .values__grid { grid-template-columns: 1fr; }
+    .hero__trust { flex-direction: column; }
+    .work__grid { gap: 0.6rem; }
+    .work__tile :global(.photo--empty small) { display: none; }
   }
 </style>

@@ -1,0 +1,54 @@
+---
+// Photo slot. Drop a picture into src/assets/images/ named after `name`
+// (e.g. name="hero" → hero.jpg, hero.png, hero.webp or hero.avif) and it shows up,
+// optimized and resized. Until then a labeled placeholder shows instead.
+//   <Photo name="hero" alt="Freshly mowed lawn in Cape Coral" label="Hero photo" ratio="5 / 4" />
+import { Image } from 'astro:assets';
+
+const {
+  name,
+  alt = '',
+  label = 'Photo',
+  ratio = '4 / 3',
+  class: className = '',
+  sizes = '(max-width: 760px) 100vw, 50vw',
+  eager = false,
+  tone = 'sky', // sky | green | sand | dark
+} = Astro.props;
+
+const files = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const match = Object.entries(files).find(([path]) => path.split('/').pop().replace(/\.[^.]+$/, '') === name);
+const src = match?.[1]?.default;
+---
+
+{src ? (
+  <Image
+    class:list={['photo', className]}
+    src={src}
+    alt={alt}
+    widths={[480, 800, 1200, 1600]}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    style={`aspect-ratio: ${ratio};`}
+  />
+) : (
+  <div class:list={['photo', 'photo--empty', `photo--${tone}`, className]} style={`aspect-ratio: ${ratio};`} role="img" aria-label={alt || label}>
+    <span>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>
+      {label}
+      <small>src/assets/images/{name}.jpg</small>
+    </span>
+  </div>
+)}
+
+<style>
+  .photo { display: block; width: 100%; height: auto; object-fit: cover; border-radius: inherit; }
+  .photo--empty { display: grid; place-items: center; text-align: center; padding: 1rem; font-weight: 700; font-size: 0.95rem; }
+  .photo--empty span { display: grid; justify-items: center; gap: 0.4rem; }
+  .photo--empty small { font-weight: 500; font-size: 0.72rem; opacity: 0.7; }
+  .photo--sky { background: #cddbe8; color: #265b8b; }
+  .photo--green { background: #dfe8df; color: #3d6b47; }
+  .photo--sand { background: #ece2d6; color: #7a5b3a; }
+  .photo--dark { background: #2b4a6b; color: #c2d2e3; }
+</style>

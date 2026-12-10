@@ -8,7 +8,7 @@ import { SITE } from '../config/site.js';
 const sendTo = SITE.tracking.googleAdsConversion;
 ---
 
-<MainLayout title="Thank You" description="We received your request." noindex={true}>
+<MainLayout footerForm={false} title="Thank You" description="We received your request." noindex={true}>
   <script is:inline define:vars={{ sendTo }}>
     (function () {
       var submitted = false;

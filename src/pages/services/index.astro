@@ -1,11 +1,21 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import PageHero from '../../components/PageHero.astro';
-import ServiceCard from '../../components/ServiceCard.astro';
 import Icon from '../../components/Icon.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { SITE } from '../../config/site.js';
 import { SERVICES } from '../../data/services.js';
+import { VALUES } from '../../data/home.js';
+
+const featured = SERVICES.filter((s) => s.featured);
+const others = SERVICES.filter((s) => !s.featured);
+const valueIcons = ['pin', 'star', 'user', 'calendar'];
+
+const steps = [
+  { icon: 'phone', title: 'Reach out', text: 'Call us or send the quick form. Tell us what your yard needs.' },
+  { icon: 'clock', title: 'Get your quote', text: 'We look at your property and send a clear, honest price, with no surprises.' },
+  { icon: 'mower', title: 'We get to work', text: 'Your crew shows up on schedule and keeps your yard looking its best.' },
+];
 ---
 
 <MainLayout
@@ -19,26 +29,175 @@ import { SERVICES } from '../../data/services.js';
     crumbs={[{ label: 'Services' }]}
   />
 
-  <section class="section">
+  <!-- Why us strip -->
+  <section class="perks">
     <div class="container">
-      <div class="grid grid-3">
-        {SERVICES.map((s) => <ServiceCard service={s} />)}
-        <div class="custom-card">
-          <span class="icon-badge"><Icon name="sun" /></span>
-          <h3>Need a personalized quote?</h3>
-          <p>Looking for something not listed here? Ask us. If it's outdoors, there's a good chance we can help.</p>
-          <a class="btn btn--orange" href={SITE.phoneHref}><Icon name="phone" /> Call for a free quote</a>
+      <ul class="perks__list">
+        {VALUES.map((v, i) => (
+          <li>
+            <span class="perks__icon"><Icon name={valueIcons[i] || 'check'} size={22} /></span>
+            <span><strong>{v.title}</strong><small>{v.text}</small></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Most requested -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Most requested</span>
+        <h2>Where most of our customers start</h2>
+      </div>
+      <div class="feat">
+        {featured.map((s, i) => (
+          <a href={`/services/${s.slug}/`} class="feat__card">
+            <span class="feat__num">0{i + 1}</span>
+            <span class="feat__icon"><Icon name={s.icon} size={30} /></span>
+            <h3>{s.title}</h3>
+            <p>{s.short}</p>
+            {s.highlights && (
+              <ul class="feat__points">
+                {s.highlights.slice(0, 3).map((h) => <li><Icon name="check" size={16} /> {h}</li>)}
+              </ul>
+            )}
+            <span class="feat__more">View service <Icon name="arrow" size={18} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- All other services -->
+  <section class="section section--sky">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Full service list</span>
+        <h2>Everything your yard needs</h2>
+        <p class="lead">Pick one service or bundle a few. We'll build a plan around your property.</p>
+      </div>
+      <div class="list">
+        {others.map((s) => (
+          <a href={`/services/${s.slug}/`} class="list__item">
+            <span class="icon-badge"><Icon name={s.icon} /></span>
+            <span class="list__text">
+              <strong>{s.title}</strong>
+              <small>{s.short}</small>
+            </span>
+            <span class="list__arrow"><Icon name="arrow" size={20} /></span>
+          </a>
+        ))}
+        <div class="list__custom">
+          <span class="list__custom-icon"><Icon name="sun" /></span>
+          <span class="list__text">
+            <strong>Need something else?</strong>
+            <small>If it's outdoors, there's a good chance we can help.</small>
+          </span>
+          <a class="btn btn--orange" href={SITE.phoneHref}><Icon name="phone" /> Call us</a>
         </div>
       </div>
     </div>
   </section>
 
-  <CtaBand />
+  <!-- How it works -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">How it works</span>
+        <h2>A great-looking yard in three easy steps</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((st, i) => (
+          <li class="steps__item">
+            <span class="steps__icon"><Icon name={st.icon} size={28} /><b>{i + 1}</b></span>
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
 </MainLayout>
 
 <style>
-  .custom-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 1.8rem; border-radius: var(--radius); background: var(--navy) var(--stripes); color: #d5e0ec; }
-  .custom-card h3 { color: var(--white); margin: 0.9rem 0 0; }
-  .custom-card .icon-badge { background: var(--orange); color: var(--white); }
-  .custom-card p { margin: 0.2rem 0 1.2rem; }
+  /* Why-us strip that overlaps the hero */
+  .perks { position: relative; z-index: 2; margin-top: -3.5rem; }
+  .perks__list {
+    list-style: none; margin: 0; padding: 1.4rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem;
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line);
+  }
+  .perks__list li { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .perks__icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #fdebe2; color: var(--orange-dark); }
+  .perks__list strong { display: block; color: var(--navy); font-size: 0.98rem; line-height: 1.25; }
+  .perks__list small { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.4; margin-top: 0.2rem; }
+
+  .section--tight { padding-top: clamp(3rem, 7vw, 5rem); }
+
+  /* Featured services */
+  .feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.6rem); }
+  .feat__card {
+    position: relative; display: flex; flex-direction: column; padding: 2rem 1.8rem 1.8rem; border-radius: 26px;
+    background: var(--stripes), var(--sunset); color: #d5e0ec; text-decoration: none; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .feat__card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+  .feat__num { position: absolute; top: 1rem; right: 1.4rem; font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1; color: rgba(255, 255, 255, 0.08); }
+  .feat__icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: var(--orange); color: var(--white); margin-bottom: 1.2rem; }
+  .feat__card h3 { color: var(--white); font-size: 1.45rem; margin: 0 0 0.4rem; }
+  .feat__card p { margin: 0 0 1.2rem; color: #c2d2e3; font-size: 0.97rem; }
+  .feat__points { list-style: none; padding: 1rem 0 0; margin: 0 0 1.4rem; display: grid; gap: 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+  .feat__points li { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.92rem; color: var(--white); }
+  .feat__points svg { color: #ffb48a; flex: none; }
+  .feat__more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 800; color: #ffb48a; }
+  .feat__card:hover .feat__more { color: var(--white); }
+
+  /* Full list */
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  .list__item, .list__custom {
+    display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; border-radius: 18px;
+    background: var(--white); border: 1px solid var(--line); text-decoration: none; color: var(--ink);
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .list__item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--orange); }
+  .list__item .icon-badge { flex: none; }
+  .list__text { flex: 1; min-width: 0; }
+  .list__text strong { display: block; color: var(--navy); font-size: 1.05rem; }
+  .list__text small { display: block; color: var(--muted); font-size: 0.9rem; line-height: 1.4; margin-top: 0.15rem; }
+  .list__arrow { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--sky); color: var(--blue); transition: background 0.2s, color 0.2s; }
+  .list__item:hover .list__arrow { background: var(--orange); color: var(--white); }
+  .list__custom { grid-column: 1 / -1; background: var(--navy) var(--stripes); border-color: transparent; }
+  .list__custom .list__text strong { color: var(--white); }
+  .list__custom .list__text small { color: #c2d2e3; }
+  .list__custom-icon { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--orange); color: var(--white); }
+  .list__custom .btn { flex: none; padding-inline: 1.1rem; }
+
+  /* Steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.2rem); counter-reset: none; }
+  .steps__item { position: relative; text-align: center; padding: 0 0.5rem; }
+  .steps__item:not(:last-child)::after {
+    content: ''; position: absolute; top: 38px; left: calc(50% + 52px); right: calc(-50% + 52px);
+    border-top: 2px dashed #f3b493;
+  }
+  .steps__icon { position: relative; display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--sky); color: var(--blue); margin-bottom: 1.1rem; }
+  .steps__icon b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--orange); color: var(--white); font-size: 0.85rem; border: 3px solid var(--white); }
+  .steps__item h3 { margin: 0 0 0.4rem; }
+  .steps__item p { color: var(--muted); margin: 0 auto; max-width: 30ch; }
+
+  @media (max-width: 980px) {
+    .perks__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feat { grid-template-columns: 1fr; }
+    .list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .steps { grid-template-columns: 1fr; }
+    .steps__item:not(:last-child)::after { display: none; }
+  }
+  @media (max-width: 560px) {
+    .perks { margin-top: -2.5rem; }
+    .perks__list { grid-template-columns: 1fr; padding: 1.1rem; }
+    .list__custom { flex-wrap: wrap; }
+    .list__custom .btn { width: 100%; justify-content: center; }
+  }
 </style>

@@ -9,11 +9,13 @@ import TrackingHead from '../components/TrackingHead.astro';
 import Header from '../components/Header.astro';
 import MobileFlyoutMenu from '../components/MobileFlyoutMenu.astro';
 import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
 import QuoteModal from '../components/QuoteModal.astro';
 import { SITE } from '../config/site.js';
 import { baseGraph } from '../lib/schema.js';
 
-const { title = SITE.name, description = SITE.description, image, type, noindex = false, pageSchema = [] } = Astro.props;
+// footerForm: the free-quote form section above the footer. Set footerForm={false} to hide it on a page.
+const { title = SITE.name, description = SITE.description, image, type, noindex = false, pageSchema = [], footerForm = true } = Astro.props;
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const graph = [...baseGraph(), ...[pageSchema].flat().filter(Boolean)];
 ---
@@ -30,6 +32,7 @@ const graph = [...baseGraph(), ...[pageSchema].flat().filter(Boolean)];
     <Header />
     <MobileFlyoutMenu />
     <main id="main"><slot /></main>
+    {footerForm && <CtaBand />}
     <Footer />
     <QuoteModal />
   </body>
