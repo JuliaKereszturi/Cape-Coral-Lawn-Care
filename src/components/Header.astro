@@ -16,7 +16,8 @@ const isActive = (href) => href !== '/#pricing' && (href === '/' ? path === '/' 
     <a href={SITE.mapUrl} target="_blank" rel="noopener" class="topbar__item"><Icon name="pin" size={16} /> {SITE.address}</a>
     <div class="topbar__right">
       <a href={`mailto:${SITE.email}`} class="topbar__item"><Icon name="mail" size={16} /> {SITE.email}</a>
-      <a href={SITE.portalUrl} target="_blank" rel="noopener" class="topbar__item"><Icon name="user" size={16} /> Customer Portal</a>
+      <a href={`tel:${SITE.phone}`} class="topbar__item"><Icon name="phone" size={16} /> {SITE.phone}</a>
+
     </div>
   </div>
 </div>
@@ -75,10 +76,7 @@ const isActive = (href) => href !== '/#pricing' && (href === '/' ? path === '/' 
     </nav>
 
     <div class="header__actions">
-      <a href={SITE.phoneHref} class="header__phone">
-        <span class="header__phone-icon"><Icon name="phone" size={18} /></span>
-        <span class="header__phone-text"><small>Call now</small>{SITE.phone}</span>
-      </a>
+    
       <button type="button" class="btn btn--orange header__cta" data-open-quote>Free Quote</button>
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mobile-flyout" data-flyout-open>
         <Icon name="menu" size={26} />
