@@ -1,21 +1,30 @@
 ---
-// Site logo. Drop your real logo into src/assets/brand/ named logo.webp, logo.png or logo.svg
-// and it's used automatically. Until then, this built-in mark + wordmark is shown.
+// Site logo. Uses src/assets/images/capecorallawncareweblogo.(webp|png|svg|jpg) if it exists.
+// Until then, this built-in mark + wordmark is shown.
 // tone="light" for dark backgrounds (footer).
+// Size: change `height` below (desktop size in px). Phones get a slightly smaller version.
 import { Image } from 'astro:assets';
 import { SITE } from '../config/site.js';
 
-const { tone = 'dark', height = 48 } = Astro.props;
-const files = import.meta.glob('../assets/brand/logo.{webp,png,svg,jpg}', { eager: true });
+const { tone = 'dark', height = 72 } = Astro.props;
+const files = import.meta.glob('../assets/images/capecorallawncareweblogo.{webp,png,svg,jpg}', { eager: true });
 const custom = Object.values(files)[0]?.default;
 ---
 
 {custom ? (
-  <Image src={custom} alt={SITE.name} height={height} densities={[1, 2]} loading="eager" class="logo-img" />
+  <Image
+    src={custom}
+    alt={SITE.name}
+    height={height}
+    densities={[1, 2]}
+    loading="eager"
+    class="logo-img"
+    style={`--logo-h: ${height}px;`}
+  />
 ) : (
-  <span class:list={['logo-mark', `logo-mark--${tone}`]} aria-label={SITE.name}>
-    <svg viewBox="0 0 48 48" width={height * 0.9} height={height * 0.9} aria-hidden="true">
-      <rect width="48" height="48" rx="14" fill="#265b8b" />
+  <span class:list={['logo-mark', `logo-mark--${tone}`]} aria-label={SITE.name} style={`--logo-h: ${height}px;`}>
+    <svg viewBox="0 0 58 58" width={height * 0.9} height={height * 0.9} aria-hidden="true">
+      <rect width="108" height="48" rx="14" fill="#265b8b" />
       <path d="M0 34 48 22v26H0z" fill="#163a5c" opacity=".55" />
       <path d="M13 36c0-11 7-19 22-21-1.5 13-9.5 21-22 21Z" fill="#ec682c" />
       <path d="M13 36 26 23" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
@@ -28,11 +37,21 @@ const custom = Object.values(files)[0]?.default;
 )}
 
 <style>
+  /* Logo image: desktop size from `height`, smaller on phones */
+  .logo-img { display: block; height: var(--logo-h, 72px); width: auto; max-width: 100%; }
+
   .logo-mark { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo-mark svg { width: calc(var(--logo-h, 72px) * 0.9); height: calc(var(--logo-h, 72px) * 0.9); }
   .logo-words { display: grid; line-height: 0.95; font-family: var(--font-display); letter-spacing: -0.02em; }
-  .logo-top { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--blue-mid); }
-  .logo-bottom { font-size: 1.45rem; font-weight: 800; color: var(--navy); }
+  .logo-top { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--blue-mid); }
+  .logo-bottom { font-size: 1.8rem; font-weight: 800; color: var(--navy); }
   .logo-mark--light .logo-top { color: var(--orange); }
   .logo-mark--light .logo-bottom { color: var(--white); }
-  .logo-img { width: auto; }
+
+  @media (max-width: 720px) {
+    .logo-img { height: calc(var(--logo-h, 72px) * 0.78); }
+    .logo-mark svg { width: calc(var(--logo-h, 72px) * 0.7); height: calc(var(--logo-h, 72px) * 0.7); }
+    .logo-top { font-size: 0.8rem; }
+    .logo-bottom { font-size: 1.45rem; }
+  }
 </style>
