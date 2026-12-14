@@ -17,14 +17,14 @@ const valueIcons = ['pin', 'star', 'user', 'calendar'];
 
 // Three photo cards. photo = file name in src/assets/images/
 const featured = [
-  { service: getService('lawn-mowing-maintenance'), photo: 'service-mowing', label: 'Mowing photo', tone: 'green' },
-  { service: getService('landscaping-design-and-maintenance'), photo: 'service-landscaping', label: 'Landscaping photo', tone: 'sand' },
-  { service: getService('irrigation-system-repair-maintenance'), photo: 'service-irrigation', label: 'Irrigation photo', tone: 'sky' },
+  { service: getService('lawn-mowing-maintenance'), photo: 'lawn-mowing', label: 'Mowing photo', tone: 'green' },
+  { service: getService('landscaping-design-and-maintenance'), photo: 'landscape-design', label: 'Landscape design photo', tone: 'sand' },
+  { service: getService('irrigation-system-repair-maintenance'), photo: 'irrigation-repair', label: 'Irrigation photo', tone: 'sky' },
 ];
 
 // Recent work gallery: the first one is the big tile
 const work = [
-  { photo: 'fresh-cut-cape-coral-home', label: 'Before & after: full yard cleanup' },
+  { photo: 'fresh-cut-cape-coral-home', label: 'Full yard cleanup' },
   { photo: 'mulch-rock', label: 'Fresh mulch bed' },
   { photo: 'edging', label: 'Crisp driveway edging' },
   { photo: 'rock-bed-garden-installation', label: 'Rock landscaping' },
@@ -163,7 +163,7 @@ const instagram = SITE.socials.find((s) => s.label === 'Instagram');
     <div class="container team">
       <div class="team__copy">
         <div class="team__photo">
-          <Photo name="team" alt="The Cape Coral Lawn Care crew" label="Team photo: your crew with the truck" ratio="4 / 3" />
+          <Photo name="CCLC-Team" alt="The Cape Coral Lawn Care crew" label="Team photo: your crew with the truck" ratio="5 / 3" />
         </div>
         <span class="eyebrow">Who we are</span>
         <h2>{SITE.tagline}</h2>
