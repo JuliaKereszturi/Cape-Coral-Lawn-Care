@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 const { title, description, updated } = Astro.props;
 ---
 
-<MainLayout title={title} description={description}>
+<MainLayout title={title} description={description} footerForm={false}>
   <PageHero title={title} crumbs={[{ label: title }]} showCta={false} />
   <article class="section prose legal">
     {updated && <p class="legal-meta">Last updated: {updated}</p>}
