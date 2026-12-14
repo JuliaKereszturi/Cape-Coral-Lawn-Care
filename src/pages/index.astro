@@ -159,24 +159,28 @@ const instagram = SITE.socials.find((s) => s.label === 'Instagram');
   </section>
 
   <!-- TEAM + QUOTE FORM -->
-  <section class="section" id="quote">
+   <!-- WHO WE ARE -->
+  <section class="section" id="team">
     <div class="container team">
+      <div class="team__photo">
+        <Photo name="CCLC-Team" alt="The Cape Coral Lawn Care crew" label="Team photo" ratio="5 / 4" sizes="(max-width: 980px) 100vw, 50vw" />
+      </div>
       <div class="team__copy">
-        <div class="team__photo">
-          <Photo name="CCLC-Team" alt="The Cape Coral Lawn Care crew" label="Team photo: your crew with the truck" ratio="5 / 3" />
-        </div>
         <span class="eyebrow">Who we are</span>
         <h2>{SITE.tagline}</h2>
         <p class="lead">
           We're a group of Cape Coral locals. We pay fair wages and offer ownership opportunities, so the people on your
           lawn care how it turns out.
         </p>
-        <a class="btn btn--blue" href="/team/">Meet the team <Icon name="arrow" /></a>
-      </div>
-      <div class="team__form">
-        <h2>Get your free quote</h2>
-        <p>Plans from <strong>$109/mo</strong>. Our office will reach out shortly.</p>
-        <QuoteForm compact={true} />
+        <ul class="team__points">
+          <li><Icon name="check" size={18} /> Local crews who know Southwest Florida lawns</li>
+          <li><Icon name="check" size={18} /> The same friendly faces, week after week</li>
+          <li><Icon name="check" size={18} /> Honest pricing with no surprises</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--blue" href="/team/">Meet the team <Icon name="arrow" /></a>
+          <button type="button" class="btn btn--outline" data-open-quote>Get a Free Quote</button>
+        </div>
       </div>
     </div>
   </section>
@@ -277,9 +281,11 @@ const instagram = SITE.socials.find((s) => s.label === 'Instagram');
   .team__photo { border-radius: 28px; overflow: hidden; margin-bottom: 1.8rem; }
   .team__copy h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
   .team__copy .lead { margin-bottom: 1.6rem; }
-  .team__form { padding: clamp(1.5rem, 3vw, 2.2rem); border-radius: 28px; background: var(--white); box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 8px solid var(--orange); }
-  .team__form h2 { font-size: 1.9rem; margin-bottom: 0.2rem; }
-  .team__form > p { color: var(--muted); }
+  .team__points { list-style: none !important; padding: 0 !important; margin: 0 0 2rem; display: grid; gap: 0.7rem; font-weight: 700; color: var(--navy); }
+  .team__points li { display: flex; align-items: center; gap: 0.6rem; list-style: none; }
+  .team__points li::marker { content: none; }
+  .team__points li::before { content: none !important; display: none !important; }
+  .team__points :global(svg) { color: var(--orange); flex: none; }
 
   /* Pricing, areas, FAQ (same as before) */
   .pricing-note { margin-top: 1.5rem; font-size: 0.9rem; }
