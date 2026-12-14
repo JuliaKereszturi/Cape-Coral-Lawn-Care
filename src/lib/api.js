@@ -8,31 +8,41 @@
 // ─────────────────────────────────────────────────────────────
 const API_URL = (
   import.meta.env?.PUBLIC_WORDPRESS_API_URL ||
-  (typeof process !== 'undefined' ? process.env?.PUBLIC_WORDPRESS_API_URL : '') ||
-  ''
-).replace(/\/$/, '');
+  (typeof process !== "undefined"
+    ? process.env?.PUBLIC_WORDPRESS_API_URL
+    : "") ||
+  ""
+).replace(/\/$/, "");
 
-const isGraphQL = API_URL.endsWith('/graphql');
+const isGraphQL = API_URL.endsWith("/graphql");
 
 function requireUrl() {
   if (!API_URL) {
-    throw new Error('[api] PUBLIC_WORDPRESS_API_URL is not set (e.g. https://wp.capecorallawncare.com/graphql)');
+    throw new Error(
+      "[api] PUBLIC_WORDPRESS_API_URL is not set (e.g. https://wp.capecorallawncare.com/graphql)",
+    );
   }
 }
 
 async function gql(query, variables = {}) {
   const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
   });
-  if (!res.ok) throw new Error(`[api] WPGraphQL HTTP ${res.status} from ${API_URL}`);
+  if (!res.ok)
+    throw new Error(`[api] WPGraphQL HTTP ${res.status} from ${API_URL}`);
   const json = await res.json();
-  if (json.errors?.length) throw new Error(`[api] WPGraphQL: ${json.errors.map((e) => e.message).join(' | ')}`);
+  if (json.errors?.length)
+    throw new Error(
+      `[api] WPGraphQL: ${json.errors.map((e) => e.message).join(" | ")}`,
+    );
   return json.data;
 }
 
-const ALL_POSTS = `
+// seo { title metaDesc } only exists when Yoast SEO + the "WPGraphQL Yoast SEO Addon" are installed.
+// We ask for it first; if WordPress says the field doesn't exist, we ask again without it.
+const allPostsQuery = (withSeo) => `
   query AllPosts($after: String) {
     posts(first: 100, after: $after, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) {
       pageInfo { hasNextPage endCursor }
@@ -41,27 +51,43 @@ const ALL_POSTS = `
         featuredImage { node { sourceUrl altText mediaDetails { width height } } }
         categories { nodes { name slug } }
         author { node { name } }
-        seo { title metaDesc }
+        ${withSeo ? "seo { title metaDesc }" : ""}
       }
     }
   }`;
 
 async function fetchGraphQL() {
-  const posts = [];
+  let withSeo = true;
+  let posts = [];
   let after = null;
   do {
-    const { posts: page } = await gql(ALL_POSTS, { after });
-    posts.push(...page.nodes);
-    after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+    let data;
+    try {
+      data = await gql(allPostsQuery(withSeo), { after });
+    } catch (err) {
+      if (withSeo && /Cannot query field "seo"/.test(String(err.message))) {
+        // No Yoast GraphQL addon on this WordPress: start over without the seo field
+        withSeo = false;
+        posts = [];
+        after = null;
+        data = await gql(allPostsQuery(false), { after });
+      } else {
+        throw err;
+      }
+    }
+    posts.push(...data.posts.nodes);
+    after = data.posts.pageInfo.hasNextPage
+      ? data.posts.pageInfo.endCursor
+      : null;
   } while (after);
   return posts.map((p) => ({
     ...p,
     categories: p.categories?.nodes ?? [],
-    author: p.author?.node?.name ?? '',
+    author: p.author?.node?.name ?? "",
     image: p.featuredImage?.node
       ? {
           src: p.featuredImage.node.sourceUrl,
-          alt: p.featuredImage.node.altText || '',
+          alt: p.featuredImage.node.altText || "",
           width: p.featuredImage.node.mediaDetails?.width,
           height: p.featuredImage.node.mediaDetails?.height,
         }
@@ -72,29 +98,40 @@ async function fetchGraphQL() {
 async function fetchREST() {
   const posts = [];
   for (let page = 1; ; page++) {
-    const res = await fetch(`${API_URL}/posts?_embed=1&per_page=100&page=${page}&status=publish`);
+    const res = await fetch(
+      `${API_URL}/posts?_embed=1&per_page=100&page=${page}&status=publish`,
+    );
     if (res.status === 400 && page > 1) break; // past the last page
-    if (!res.ok) throw new Error(`[api] REST HTTP ${res.status} from ${API_URL}`);
+    if (!res.ok)
+      throw new Error(`[api] REST HTTP ${res.status} from ${API_URL}`);
     const batch = await res.json();
     posts.push(...batch);
-    if (page >= Number(res.headers.get('x-wp-totalpages') || 1)) break;
+    if (page >= Number(res.headers.get("x-wp-totalpages") || 1)) break;
   }
   return posts.map((p) => {
-    const media = p._embedded?.['wp:featuredmedia']?.[0];
+    const media = p._embedded?.["wp:featuredmedia"]?.[0];
     const yoast = p.yoast_head_json || {};
     return {
       slug: p.slug,
-      title: p.title?.rendered ?? '',
+      title: p.title?.rendered ?? "",
       date: p.date,
       modified: p.modified,
-      excerpt: p.excerpt?.rendered ?? '',
-      content: p.content?.rendered ?? '',
-      categories: (p._embedded?.['wp:term']?.[0] || []).map((c) => ({ name: c.name, slug: c.slug })),
-      author: p._embedded?.author?.[0]?.name ?? '',
+      excerpt: p.excerpt?.rendered ?? "",
+      content: p.content?.rendered ?? "",
+      categories: (p._embedded?.["wp:term"]?.[0] || []).map((c) => ({
+        name: c.name,
+        slug: c.slug,
+      })),
+      author: p._embedded?.author?.[0]?.name ?? "",
       image: media
-        ? { src: media.source_url, alt: media.alt_text || '', width: media.media_details?.width, height: media.media_details?.height }
+        ? {
+            src: media.source_url,
+            alt: media.alt_text || "",
+            width: media.media_details?.width,
+            height: media.media_details?.height,
+          }
         : null,
-      seo: { title: yoast.title || '', metaDesc: yoast.description || '' },
+      seo: { title: yoast.title || "", metaDesc: yoast.description || "" },
     };
   });
 }
@@ -109,7 +146,9 @@ export async function getAllPosts() {
 
   // Build Guard: never deploy an empty blog because WordPress was down or blocked
   if (!Array.isArray(posts) || posts.length === 0) {
-    throw new Error(`[Build Guard] WordPress API (${API_URL}) returned 0 posts. Failing build to prevent an empty blog.`);
+    throw new Error(
+      `[Build Guard] WordPress API (${API_URL}) returned 0 posts. Failing build to prevent an empty blog.`,
+    );
   }
 
   cache = posts.sort((a, b) => new Date(b.date) - new Date(a.date));
