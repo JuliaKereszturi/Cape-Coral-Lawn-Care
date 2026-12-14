@@ -2,20 +2,19 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import LawnScene from '../components/LawnScene.astro';
 import Photo from '../components/Photo.astro';
 import { VALUES } from '../data/home.js';
 import { SITE } from '../config/site.js';
 
 // The crew. Photos live in src/assets/images/.
 // photo = the file name WITHOUT .jpg/.jpeg/.png at the end.
-// role is optional: leave it out and nothing shows under the name.
+// name and role are optional: add them to show text under a photo.
 const CREW = [
-  { photo: 'CCLC-Brett'},
-  { photo: 'CCLC-Jonathan'},
-  { photo: 'CCLC-Photo'},
-  { photo: 'CCLC-Photo2'},
-  { photo: 'Tyler-CCLC'},
+  { photo: 'CCLC-Brett' },
+  { photo: 'CCLC-Jonathan' },
+  { photo: 'CCLC-Photo' },
+  { photo: 'CCLC-Photo2' },
+  { photo: 'Tyler-CCLC' },
 ];
 ---
 
@@ -48,7 +47,16 @@ const CREW = [
           local operators, so the people caring for your yard have a real stake in how it turns out.
         </p>
       </div>
-      <LawnScene class="about__scene" />
+      <div class="about__photo">
+        <Photo
+          name="CCLC-Team"
+          alt="The Cape Coral Lawn Care team"
+          label="Team photo"
+          ratio="4 / 3"
+          eager={true}
+          sizes="(max-width: 900px) 100vw, 45vw"
+        />
+      </div>
     </div>
   </section>
 
@@ -66,14 +74,19 @@ const CREW = [
             <div class="crew__photo">
               <Photo
                 name={c.photo}
-                alt={c.role ? `${c.name}, ${c.role}` : `${c.name}, Cape Coral Lawn Care`}
-                label={`${c.name} photo`}
+                alt={c.name ? `${c.name}${c.role ? ', ' + c.role : ''}, Cape Coral Lawn Care` : 'Cape Coral Lawn Care crew member'}
+                label={c.name ? `${c.name} photo` : 'Crew photo'}
                 ratio="4 / 5"
                 tone="sand"
                 sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 20vw"
               />
             </div>
-          
+            {c.name && (
+              <div class="crew__info">
+                <strong>{c.name}</strong>
+                {c.role && <span>{c.role}</span>}
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -111,7 +124,7 @@ const CREW = [
 <style>
   .about { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
   .about p { color: #34405a; }
-  .about__scene { width: 100%; height: auto; border-radius: 28px; box-shadow: var(--shadow); }
+  .about__photo { border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); }
 
   /* Crew */
   .crew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; }

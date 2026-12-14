@@ -4,7 +4,6 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import PricingTable from '../../components/PricingTable.astro';
-import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
 import { SITE } from '../../config/site.js';
 import { LOCATIONS } from '../../data/locations.js';
@@ -104,11 +103,22 @@ const schema = {
       <div class="grid grid-3">
         {FEATURED_SERVICES.map((s) => <ServiceCard service={s} />)}
       </div>
-      <p class="more-services">
-        Also available: {SERVICES.filter((s) => !s.featured).map((s, i, a) => (
-          <><a href={`/services/${s.slug}/`}>{s.title}</a>{i < a.length - 1 ? ', ' : '.'}</>
+
+      <h3 class="more-head">More services available in {place}</h3>
+      <ul class="more-services">
+        {SERVICES.filter((s) => !s.featured).map((s) => (
+          <li>
+            <a href={`/services/${s.slug}/`}>
+              <span class="more-services__icon"><Icon name={s.icon} size={20} /></span>
+              <span class="more-services__text">
+                <strong>{s.title}</strong>
+                <small>{s.short}</small>
+              </span>
+              <span class="more-services__arrow"><Icon name="arrow" size={16} /></span>
+            </a>
+          </li>
         ))}
-      </p>
+      </ul>
     </div>
   </section>
 
@@ -124,10 +134,18 @@ const schema = {
 
   <section class="section other-areas">
     <div class="container">
-      <h2>Other areas we serve</h2>
-      <ul>
-        {others.map((l) => <li><a href={`/locations/${l.slug}/`}>{l.name}</a></li>)}
-      </ul>
+      <div class="other-areas__box">
+        <div class="other-areas__head">
+          <span class="other-areas__icon"><Icon name="pin" /></span>
+          <div>
+            <h2>Other areas we serve</h2>
+            <p>Based in Cape Coral and serving communities across Lee County.</p>
+          </div>
+        </div>
+        <ul class="other-areas__list">
+          {others.map((l) => <li><a href={`/locations/${l.slug}/`}><Icon name="pin" size={15} /> {l.name}</a></li>)}
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -139,10 +157,27 @@ const schema = {
   .local__panel { padding: 2rem; border-radius: var(--radius); background: var(--sky); }
   .fact .icon-badge { margin-bottom: 1rem; }
   .fact p { color: var(--muted); margin: 0; }
-  .more-services { margin-top: 2rem; color: var(--muted); }
-  .other-areas { padding-top: 0; }
-  .other-areas h2 { font-size: 1.6rem; }
-  .other-areas ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; list-style: none; padding: 0; margin: 0; }
-  .other-areas a { font-weight: 700; }
-  @media (max-width: 900px) { .local { grid-template-columns: 1fr; } }
+
+  /* More services */
+  .more-head { margin: 2.5rem 0 1rem; font-size: 1.3rem; }
+  .more-services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .more-services a { display: flex; align-items: center; gap: 0.9rem; height: 100%; padding: 1rem 1.2rem; border-radius: 18px; border: 1px solid var(--line); background: var(--white); color: var(--ink); text-decoration: none; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .more-services a:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--orange); }
+  .more-services__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--sky); color: var(--blue); }
+  .more-services__text { flex: 1; min-width: 0; }
+  .more-services__text strong { display: block; color: var(--navy); }
+  .more-services__text small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+  .more-services__arrow { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sky); color: var(--blue); transition: background 0.2s, color 0.2s; }
+  .more-services a:hover .more-services__arrow { background: var(--orange); color: var(--white); }
+
+  /* Other areas */
+  .other-areas__box { padding: clamp(1.6rem, 4vw, 2.6rem); border-radius: var(--radius); background: var(--sky); }
+  .other-areas__head { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.4rem; }
+  .other-areas__icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--white); color: var(--orange); }
+  .other-areas h2 { font-size: 1.6rem; margin: 0 0 0.2rem; }
+  .other-areas__head p { margin: 0; color: var(--muted); }
+  .other-areas__list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+  .other-areas__list a { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 1rem; border-radius: 999px; background: var(--white); border: 1px solid var(--line); color: var(--navy); font-weight: 700; font-size: 0.9rem; text-decoration: none; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .other-areas__list a:hover { background: var(--orange); border-color: var(--orange); color: var(--white); }
+  @media (max-width: 900px) { .local, .more-services { grid-template-columns: 1fr; } }
 </style>
