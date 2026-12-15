@@ -1,0 +1,130 @@
+---
+// Root-level landing pages that must keep their current URLs:
+//   /one-time-cuts/  ·  /rock-bed-services/  ·  /pet-waste-removal-services/
+// Content lives in src/data/landing.js.
+import MainLayout from '../layouts/MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site.js';
+import { getService } from '../data/services.js';
+import { LANDING_PAGES } from '../data/landing.js';
+import { serviceSchema } from '../lib/schema.js';
+
+export function getStaticPaths() {
+  return LANDING_PAGES.map((page) => ({ params: { landing: page.slug }, props: { page } }));
+}
+
+const { page: p } = Astro.props;
+const path = `/${p.slug}/`;
+const related = (p.related || []).map(getService).filter(Boolean);
+const pageSchema = [serviceSchema({ name: p.h1, path, description: p.metaDescription })];
+---
+
+<MainLayout title={p.seoTitle} description={p.metaDescription} pageSchema={pageSchema}>
+  <PageHero
+    photo={`header-${p.slug}`}
+    eyebrow={p.eyebrow}
+    title={p.h1}
+    subtitle={p.subtitle}
+    crumbs={[{ label: 'Services', href: '/services/' }, { label: p.eyebrow }]}
+  />
+
+  <section class="section">
+    <div class="container lp">
+      <article class="lp__body">
+        <div class="lp__intro">
+          <span class="lp__icon"><Icon name={p.icon} size={34} /></span>
+          <div>
+            <h2>{p.introHeading}</h2>
+            <p class="lp__slogan">{SITE.tagline}</p>
+          </div>
+        </div>
+        {p.intro.map((t, i) => <p class:list={[{ 'lp__lead': i === 0 }]}>{t}</p>)}
+
+        <div class="lp__list">
+          <h3>{p.listHeading}</h3>
+          <ul>
+            {p.list.map((item) => <li><span><Icon name="check" size={16} /></span>{item}</li>)}
+          </ul>
+        </div>
+
+        <h3 class="lp__steps-head">How it works</h3>
+        <ol class="lp__steps">
+          {p.steps.map((st, i) => (
+            <li>
+              <span class="lp__num">{i + 1}</span>
+              <div><strong>{st.title}</strong><p>{st.text}</p></div>
+            </li>
+          ))}
+        </ol>
+        {p.closing && <p class="lp__closing">{p.closing}</p>}
+      </article>
+
+      <aside class="lp__aside">
+        <div class="lp__card">
+          <span class="lp__badge">Free · No obligation</span>
+          <h2>Get your <span>free</span> quote</h2>
+          <p>Fill out your info and our office will reach out shortly.</p>
+          <QuoteForm compact={true} defaultService={p.eyebrow} />
+        </div>
+        <a class="lp__call" href={SITE.phoneHref}>
+          <span class="lp__call-icon"><Icon name="phone" /></span>
+          <span><small>Prefer to talk?</small>{SITE.phone}</span>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section section--cream">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Keep exploring</span>
+          <h2>Related services</h2>
+        </div>
+        <div class="grid grid-3">
+          {related.map((r) => <ServiceCard service={r} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</MainLayout>
+
+<style>
+  .lp { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .lp__intro { display: flex; gap: 1.2rem; align-items: flex-start; padding-bottom: 1.6rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+  .lp__icon { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; background: var(--orange); color: var(--white); }
+  .lp__intro h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 0.3rem; line-height: 1.15; }
+  .lp__slogan { font-family: var(--font-display); font-weight: 700; color: var(--blue-mid); margin: 0; }
+  .lp__body > p { color: #34405a; }
+  .lp__lead { font-size: 1.15rem; line-height: 1.65; color: var(--navy) !important; font-weight: 500; }
+
+  .lp__list { margin: 2rem 0; padding: 1.7rem 1.8rem; border-radius: var(--radius); background: var(--sky); border-left: 6px solid var(--orange); }
+  .lp__list h3 { margin: 0 0 1rem; }
+  .lp__list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .lp__list li { display: flex; align-items: center; gap: 0.65rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--white); font-weight: 700; color: var(--navy); }
+  .lp__list li span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: var(--white); }
+
+  .lp__steps-head { margin-top: 2.2rem; }
+  .lp__steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.8rem; }
+  .lp__steps li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.2rem; border-radius: 16px; border: 1px solid var(--line); }
+  .lp__num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: var(--white); font-family: var(--font-display); font-weight: 800; }
+  .lp__steps strong { display: block; color: var(--navy); }
+  .lp__steps p { margin: 0.2rem 0 0; color: var(--muted); }
+  .lp__closing { margin-top: 1.6rem; font-weight: 700; color: var(--navy) !important; }
+
+  .lp__aside { position: sticky; top: 104px; }
+  .lp__card { padding: clamp(1.5rem, 3vw, 2rem); border-radius: 26px; background: var(--white); box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 8px solid var(--orange); }
+  .lp__badge { display: inline-block; margin-bottom: 0.8rem; padding: 0.35rem 0.8rem; border-radius: 999px; background: #fdebe2; color: var(--orange-dark); font-size: 0.8rem; font-weight: 800; }
+  .lp__card h2 { font-size: 1.8rem; margin-bottom: 0.2rem; }
+  .lp__card h2 span { color: var(--orange); }
+  .lp__card > p { color: var(--muted); }
+  .lp__call { display: flex; align-items: center; gap: 0.9rem; margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 18px; background: var(--navy); color: var(--white); text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
+  .lp__call small { display: block; font-family: var(--font-body); font-weight: 600; font-size: 0.82rem; color: #c2d2e3; }
+  .lp__call-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--orange); }
+
+  @media (max-width: 980px) { .lp { grid-template-columns: 1fr; } .lp__aside { position: static; } }
+  @media (max-width: 560px) { .lp__intro { flex-direction: column; } .lp__list ul { grid-template-columns: 1fr; } }
+</style>

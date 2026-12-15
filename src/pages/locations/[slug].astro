@@ -39,6 +39,7 @@ const schema = {
   pageSchema={schema}
 >
   <PageHero
+    photo={`header-${loc.slug}`}
     eyebrow="Service area"
     title={`Lawn care in ${place}, Florida`}
     subtitle={loc.short}
@@ -157,7 +158,6 @@ const schema = {
   .local__panel { padding: 2rem; border-radius: var(--radius); background: var(--sky); }
   .fact .icon-badge { margin-bottom: 1rem; }
   .fact p { color: var(--muted); margin: 0; }
-
   /* More services */
   .more-head { margin: 2.5rem 0 1rem; font-size: 1.3rem; }
   .more-services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }

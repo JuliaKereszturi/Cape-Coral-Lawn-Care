@@ -1,0 +1,180 @@
+---
+// /pricing/ — its own page so search engines and AI tools can find and quote our prices directly.
+// Plans come from PLANS in src/data/home.js (same data as the homepage table), so prices only live in one place.
+import MainLayout from '../layouts/MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PricingTable from '../components/PricingTable.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import { SITE } from '../config/site.js';
+import { PLANS } from '../data/home.js';
+import { BUSINESS_ID, faqSchema } from '../lib/schema.js';
+
+const path = '/pricing/';
+
+const PRICING_FAQS = [
+  {
+    q: 'How much does lawn care cost in Cape Coral?',
+    a: 'Our Bi-Weekly Lawn Care plan is $109 per month and our Weekly Lawn Care plan is $139 per month. Both are billed monthly and include mowing, blowing and cleanup, and driveway edging.',
+  },
+  {
+    q: 'What is included in a lawn care plan?',
+    a: 'Every visit includes a cut, blowing and cleanup, and driveway edging. Sidewalk edging can be added to either plan for $10.',
+  },
+  {
+    q: 'Should I choose weekly or bi-weekly mowing?',
+    a: 'Bi-weekly works well for many yards for most of the year. Weekly keeps things tight during the rainy season, when Southwest Florida grass grows fastest, and is the better fit if you want your lawn to look freshly cut all the time.',
+  },
+  {
+    q: 'How is landscaping priced?',
+    a: 'Landscaping and maintenance projects, like mulch and rock beds, edging repairs, plant and tree installs and pressure washing, are quoted per project. We look at your property and send a clear price before any work starts.',
+  },
+  {
+    q: 'Do you offer one-time lawn cuts?',
+    a: 'Yes. One-time cuts are quoted individually. They are popular for code enforcement notices, homes being listed for sale and properties whose owners are out of town.',
+  },
+  {
+    q: 'Are quotes free?',
+    a: `Yes. Quotes are always free with no obligation. Call ${SITE.phone} or request one online.`,
+  },
+];
+
+// Structured data: each monthly plan as an Offer, plus the FAQ
+const offers = PLANS.filter((p) => /^\$/.test(p.price)).map((p) => ({
+  '@type': 'Offer',
+  name: p.name,
+  price: p.price.replace(/[^\d.]/g, ''),
+  priceCurrency: 'USD',
+  priceSpecification: { '@type': 'UnitPriceSpecification', price: p.price.replace(/[^\d.]/g, ''), priceCurrency: 'USD', unitText: 'MONTH' },
+  description: p.features.join(', '),
+  url: `${SITE.url}${path}`,
+}));
+const pageSchema = [
+  {
+    '@type': 'Service',
+    '@id': `${SITE.url}${path}#service`,
+    name: 'Lawn care plans in Cape Coral, FL',
+    serviceType: 'Lawn care',
+    url: `${SITE.url}${path}`,
+    provider: { '@id': BUSINESS_ID },
+    areaServed: { '@type': 'Place', name: 'Cape Coral, FL' },
+    offers,
+  },
+  faqSchema(PRICING_FAQS, path),
+];
+---
+
+<MainLayout
+  title="Lawn Care Pricing in Cape Coral, FL | Plans from $109/mo"
+  description="Cape Coral Lawn Care pricing: Bi-Weekly Lawn Care $109/mo, Weekly Lawn Care $139/mo, landscaping quoted per project. Mowing, cleanup and driveway edging included."
+  pageSchema={pageSchema}
+>
+  <PageHero
+    photo="header-pricing"
+    eyebrow="Pricing"
+    title="Cape Coral lawn care pricing"
+    subtitle="Straightforward monthly plans, no surprises. Need something bigger? We'll quote it for free."
+    crumbs={[{ label: 'Pricing' }]}
+  />
+
+  <!-- Plans -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Plans</span>
+        <h2>Pick the plan that fits your yard</h2>
+        <p class="lead">Simple monthly plans for Cape Coral homes, billed monthly.</p>
+      </div>
+      <PricingTable />
+      <div class="addon">
+        <span class="addon__icon"><Icon name="check" size={20} /></span>
+        <p><strong>Add sidewalk edging</strong> to either lawn plan for just <strong class="addon__price">+$10</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Every visit includes -->
+  <section class=" section section--sky">
+    <div class="container included">
+      <div class="included__photo">
+        <Photo name="mowed-grass" alt="A freshly mowed and edged Cape Coral lawn" label="Photo: a freshly mowed, edged lawn" ratio="4 / 3" tone="green" sizes="(max-width: 900px) 100vw, 50vw" />
+      </div>
+      <div>
+        <span class="eyebrow">Included in every plan</span>
+        <h2>Every visit, done right</h2>
+        <ul class="included__list">
+          <li>
+            <span><Icon name="mower" size={24} /></span>
+            <div><strong>A clean cut</strong><p>Mowed at the right height for your grass and the season.</p></div>
+          </li>
+          <li>
+            <span><Icon name="leaf" size={24} /></span>
+            <div><strong>Blowing &amp; cleanup</strong><p>Clippings cleared from driveways, walkways and patios.</p></div>
+          </li>
+          <li>
+            <span><Icon name="check" size={24} /></span>
+            <div><strong>Driveway edging</strong><p>Crisp, straight lines along your driveway every visit.</p></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FAQ -->
+  <section class="section section--cream">
+    <div class="narrow">
+      <div class="section-head center">
+        <span class="eyebrow">Pricing FAQ</span>
+        <h2>Questions about pricing</h2>
+      </div>
+      <FaqList faqs={PRICING_FAQS} />
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  /* Add-on banner */
+  .addon { display: flex; align-items: center; justify-content: center; gap: 0.9rem; max-width: 620px; margin: 2.4rem auto 0; padding: 1rem 1.4rem; border-radius: 999px; background: #fdebe2; }
+  .addon p { margin: 0; color: var(--navy); }
+  .addon__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: var(--white); }
+  .addon__price { color: var(--orange-dark); font-size: 1.15rem; }
+
+  /* Weekly vs bi-weekly */
+  .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; max-width: 980px; margin: 0 auto; }
+  .compare__card { padding: clamp(1.6rem, 3vw, 2.2rem); border-radius: 26px; background: var(--white); border: 1px solid var(--line); }
+  .compare__card--pick { border: 3px solid var(--orange); box-shadow: var(--shadow); }
+  .compare__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .compare__tag { padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--sky); color: var(--blue); font-weight: 800; font-size: 0.82rem; letter-spacing: 0.03em; }
+  .compare__card--pick .compare__tag { background: var(--orange); color: var(--white); }
+  .compare__price { font-family: var(--font-display); font-weight: 800; font-size: 2rem; color: var(--navy); }
+  .compare__price small { font-size: 0.95rem; color: var(--muted); }
+  .compare h3 { font-size: 1.3rem; margin: 0 0 1rem; }
+  .compare ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .compare li { display: flex; gap: 0.6rem; align-items: flex-start; color: #34405a; }
+  .compare li :global(svg) { flex: none; margin-top: 3px; color: var(--orange); }
+
+  /* Included */
+  .included { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .included__photo { border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); }
+  .included__list { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .included__list li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.2rem; border-radius: 18px; border: 1px solid var(--line); }
+  .included__list span { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--sky); color: var(--blue); }
+  .included__list strong { display: block; color: var(--navy); font-size: 1.08rem; }
+  .included__list p { margin: 0.2rem 0 0; color: var(--muted); }
+
+  /* Custom quotes band */
+  .custom { padding: 0 0 clamp(3.5rem, 8vw, 6rem); }
+  .custom__box { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; padding: clamp(2rem, 5vw, 3.2rem); border-radius: 32px; background: var(--navy); }
+  .custom__box > div:first-child { max-width: 620px; }
+  .custom .eyebrow { color: #ffb48a; }
+  .custom h2 { color: var(--white); margin: 0.4rem 0 0.6rem; font-size: clamp(1.7rem, 3.2vw, 2.4rem); }
+  .custom p { color: #c2d2e3; margin: 0; }
+  .custom__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+
+  @media (max-width: 900px) {
+    .compare, .included { grid-template-columns: 1fr; }
+    .addon { border-radius: 20px; }
+  }
+</style>

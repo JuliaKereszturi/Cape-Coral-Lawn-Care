@@ -6,12 +6,14 @@ import { SERVICES } from '../data/services.js';
 import { FEATURED_LOCATIONS } from '../data/locations.js';
 
 const year = new Date().getFullYear();
+// Google Maps embed for the office (no API key needed)
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&output=embed`;
 ---
 
 <footer class="footer">
   <div class="container footer__grid">
     <div class="footer__brand">
-      <a href="/" class="footer__logo" aria-label={`${SITE.name} home`}><Logo height={140} /></a>
+      <a href="/" class="footer__logo" aria-label={`${SITE.name} home`}><Logo height={100} /></a>
       <p>Affordable, honest, dependable lawn care by and for Cape Coral locals.</p>
       <p class="footer__slogan">{SITE.tagline}</p>
       <ul class="footer__social">
@@ -33,6 +35,7 @@ const year = new Date().getFullYear();
       <h3>Company</h3>
       <ul class="footer__links">
         <li><a href="/team/">Our Team</a></li>
+        <li><a href="/pricing/">Pricing</a></li>
         <li><a href="/blog/">Blog</a></li>
         <li><a href="/locations/">Service Areas</a></li>
         {FEATURED_LOCATIONS.map((l) => <li><a href={`/locations/${l.slug}/`}>{l.name}</a></li>)}
@@ -48,6 +51,16 @@ const year = new Date().getFullYear();
         <li><Icon name="mail" size={18} /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
         <li><Icon name="pin" size={18} /><a href={SITE.mapUrl} target="_blank" rel="noopener">{SITE.address}</a></li>
       </ul>
+      <div class="footer__map">
+        <iframe
+          src={mapEmbed}
+          title={`Map: ${SITE.name}, ${SITE.address}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <a class="footer__directions" href={SITE.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} /> Get directions on Google Maps</a>
       <button type="button" class="btn btn--orange" data-open-quote>Get a Free Quote</button>
     </div>
   </div>
@@ -58,7 +71,7 @@ const year = new Date().getFullYear();
       <li><a href="/privacy-policy/">Privacy Policy</a></li>
       <li><a href="/terms-of-service/">Terms of Service</a></li>
       <li><a href="/mobile-terms/">Mobile Terms</a></li>
-      <li><a href="/opt-in/">Text Opt-In</a></li>
+      <li><a href="/opt-in/">Opt-In</a></li>
     </ul>
   </div>
 </footer>
@@ -68,17 +81,27 @@ const year = new Date().getFullYear();
   .footer a { color: var(--navy); text-decoration: none; }
   .footer a:hover { color: var(--orange-dark); }
   .footer h3 { color: var(--navy); font-size: 1.05rem; margin-bottom: 1rem; }
-  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2.5rem; }
+  .footer__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; gap: 2.5rem; }
   .footer__logo { display: inline-block; }
   .footer__brand p { margin: 1.2rem 0 0; max-width: 32ch; }
   .footer__slogan { font-family: var(--font-display); font-weight: 700; color: var(--orange-dark); font-size: 1.2rem; }
   .footer__social { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 1.4rem 0 0; }
   .footer__social a { display: inline-block; padding: 0.35rem 0.75rem; border: 1px solid #e3d6c9; border-radius: 999px; background: #ffffff; font-size: 0.82rem; font-weight: 700; }
   .footer__social a:hover { border-color: var(--orange); }
-  .footer__links, .footer__contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
-  .footer__contact { margin-bottom: 1.4rem; }
+
+  /* Column links: smaller than the column headings */
+  .footer__links, .footer__contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+  .footer__links { font-size: 0.85rem; line-height: 1.4; }
+  .footer__contact { font-size: 0.9rem; margin-bottom: 1.1rem; }
   .footer__contact li { display: flex; gap: 0.6rem; align-items: flex-start; }
-  .footer__contact :global(svg) { color: var(--orange); flex: none; margin-top: 4px; }
+  .footer__contact :global(svg) { color: var(--orange); flex: none; margin-top: 3px; }
+
+  /* Map */
+  .footer__map { border-radius: 16px; overflow: hidden; border: 1px solid #e3d6c9; background: #ece2d6; aspect-ratio: 16 / 10; }
+  .footer__map iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .footer__directions { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.7rem 0 1.2rem; font-size: 0.85rem; font-weight: 700; }
+  .footer__directions :global(svg) { color: var(--orange); }
+
   .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid #e3d6c9; font-size: 0.85rem; }
   .footer__bottom p { margin: 0; }
   .footer__bottom ul { display: flex; flex-wrap: wrap; gap: 1.2rem; list-style: none; margin: 0; padding: 0; }

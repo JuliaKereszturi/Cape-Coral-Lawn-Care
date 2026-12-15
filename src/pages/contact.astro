@@ -7,7 +7,8 @@ import { SITE } from '../config/site.js';
 ---
 
 <MainLayout footerForm={false} title="Contact Us | Free Lawn Care Quote in Cape Coral, FL" description="Contact Cape Coral Lawn Care for a free quote. Call (239) 323-0029, email team@capecorallawncare.com or send us a quick message.">
-  <PageHero eyebrow="Contact" title="Let's talk about your yard" subtitle="Free quotes, honest answers and a fast reply from our local team." crumbs={[{ label: 'Contact' }]} showCta={false} />
+  <PageHero
+    photo="header-contact" eyebrow="Contact" title="Let's talk about your yard" subtitle="Free quotes, honest answers and a fast reply from our local team." crumbs={[{ label: 'Contact' }]} showCta={false} />
 
   <section class="section">
     <div class="container contact">
@@ -20,6 +21,7 @@ import { SITE } from '../config/site.js';
         <a href={SITE.phoneHref} class="info"><span class="icon-badge"><Icon name="phone" /></span><span><small>Call or text</small>{SITE.phone}</span></a>
         <a href={`mailto:${SITE.email}`} class="info"><span class="icon-badge"><Icon name="mail" /></span><span><small>Email</small>{SITE.email}</span></a>
         <a href={SITE.mapUrl} target="_blank" rel="noopener" class="info"><span class="icon-badge"><Icon name="pin" /></span><span><small>Office</small>{SITE.address}</span></a>
+        <a href={SITE.portalUrl} target="_blank" rel="noopener" class="info"><span class="icon-badge"><Icon name="user" /></span><span><small>Existing customers</small>Customer Portal</span></a>
         <div class="contact__note">
           <h3>Same-day service</h3>
           <p>Need it today? Call early. We fit same-day jobs in whenever the schedule allows.</p>
