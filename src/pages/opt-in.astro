@@ -4,7 +4,12 @@ import PageHero from '../components/PageHero.astro';
 import OptInForm from '../components/OptInForm.jsx';
 import { SITE } from '../config/site.js';
 
-const endpoint = import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL || import.meta.env.PUBLIC_WORDPRESS_API_URL || '';
+// Where the form sends entries. Uses the Vercel/.env setting if there is one,
+// otherwise falls back to the WordPress address in site.js.
+const endpoint =
+  import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL ||
+  import.meta.env.PUBLIC_WORDPRESS_API_URL ||
+  `${SITE.wpUrl}/graphql`;
 ---
 
 <MainLayout footerForm={false} title="Opt-In" description="Sign up for text updates from Cape Coral Lawn Care: appointment reminders, service updates, tips and offers.">

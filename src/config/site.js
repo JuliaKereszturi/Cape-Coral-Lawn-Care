@@ -49,23 +49,20 @@ export const SITE = {
 
   // ── Gravity Forms on wp.capecorallawncare.com ─────────────────
   // Check these IDs in WordPress → Forms (hover a form to see its ID; click a field to see its ID).
+  // The quote forms use HubSpot, so only the opt-in form is here.
   gravityForms: {
-    quote: {
-      formId: 1,
-      fields: { name: 1, phone: 3, email: 4, service: 5, message: 6 },
-      // 'first' = whole name in First (Last hidden) · 'split' = First + Last · 'text' = Single Line Text field
-      nameMode: "split",
-    },
     optIn: {
-      formId: 2,
+      formId: 1, // ← the opt-in form's ID in WordPress → Forms
       fields: {
-        name: 1,
+        name: 1, // ← Field IDs: click each field in the form editor to see its ID
         phone: 3,
         email: 4,
         marketingConsent: 5,
         alertsConsent: 6,
       },
-      nameMode: "split",
+      nameMode: "split", // Name field with First + Last
+      consentType: "consent", // "checkbox" = Checkboxes fields · "consent" = Consent fields
+      consentType: "consent", // must match the checkbox choice's value in Gravity Forms
     },
   },
 

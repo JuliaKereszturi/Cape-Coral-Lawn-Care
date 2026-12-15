@@ -1,7 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // SMS opt-in form for /opt-in/ (React island).
 // Sends to its own Gravity Form (SITE.gravityForms.optIn).
-// In WordPress, each consent is a Checkbox field with ONE choice whose value is "Yes".
+// In WordPress, each consent box is either a Checkbox field with ONE choice (value "Yes"),
+// or a Consent field. Set consentType in SITE.gravityForms.optIn to match.
 // Neither box is pre-checked, and consent is never required to buy.
 // ─────────────────────────────────────────────────────────────
 import { useId, useState } from "react";
@@ -85,15 +86,22 @@ export default function OptInForm({
     }
 
     setStatus("sending");
-    const box = (id, on) =>
-      on
-        ? [
+    // Consent fields: config.consentType = "checkbox" (GF Checkbox field with one choice) or "consent" (GF Consent field)
+    const box = (id, on) => {
+      if (!on) return [];
+      if (config.consentType === "consent") return [{ id, value: "1" }];
+      return [
+        {
+          id,
+          checkboxValues: [
             {
-              id,
-              checkboxValues: [{ inputId: Number(`${id}.1`), value: "Yes" }],
+              inputId: Number(`${id}.1`),
+              value: config.checkboxValue || "Yes",
             },
-          ]
-        : [];
+          ],
+        },
+      ];
+    };
     try {
       await submitToGravityForms(endpoint, config.formId, [
         { id: F.name, ...nameValue(data.name, config.nameMode) },
@@ -103,8 +111,13 @@ export default function OptInForm({
         ...box(F.alertsConsent, data.alerts),
       ]);
       window.location.href = "/thankyou/?optin=1";
-    } catch {
-      setAlert("Sorry, that didn't go through. Please try again.");
+    } catch (err) {
+      console.error("[OptInForm]", err);
+      setAlert(
+        err?.message
+          ? `Sorry, that didn't go through: ${err.message}`
+          : "Sorry, that didn't go through. Please try again.",
+      );
       setStatus("error");
     }
   }
