@@ -2,6 +2,8 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import OptInForm from '../components/OptInForm.jsx';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
 import { SITE } from '../config/site.js';
 
 // Where the form sends entries. Uses the Vercel/.env setting if there is one,
@@ -10,17 +12,79 @@ const endpoint =
   import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL ||
   import.meta.env.PUBLIC_WORDPRESS_API_URL ||
   `${SITE.wpUrl}/graphql`;
+
+const perks = [
+  { icon: 'calendar', title: 'Appointment reminders', text: 'Know when your crew is on the way.' },
+  { icon: 'clock', title: 'Service updates', text: 'Weather delays and schedule changes, right to your phone.' },
+  { icon: 'leaf', title: 'Lawn tips', text: 'Seasonal advice for Southwest Florida yards.' },
+  { icon: 'star', title: 'Special offers', text: 'Be the first to hear about deals and promotions.' },
+];
 ---
 
 <MainLayout footerForm={false} title="Opt-In" description="Sign up for text updates from Cape Coral Lawn Care: appointment reminders, service updates, tips and offers.">
   <PageHero photo="header-opt-in" title="Opt In To Stay Up To Date!" crumbs={[{ label: 'Opt-In' }]} showCta={false} />
+
   <section class="section">
-    <div class="optin">
-      <OptInForm client:visible endpoint={endpoint} config={SITE.gravityForms.optIn} businessName={SITE.name} />
+    <div class="container optin">
+      <!-- Left: logo + why sign up -->
+      <div class="optin__info">
+        <div class="optin__logo"><Logo height={96} /></div>
+        <h2>Stay in the loop by text</h2>
+        <p class="lead">
+          Sign up for text messages from {SITE.name} and get the updates that matter for your yard, without having to
+          check your email or call the office.
+        </p>
+
+        <ul class="optin__perks">
+          {perks.map((p) => (
+            <li>
+              <span class="optin__perk-icon"><Icon name={p.icon} size={22} /></span>
+              <div><strong>{p.title}</strong><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+
+        <p class="optin__note">
+          <Icon name="check" size={18} />
+          <span>Message frequency varies. Reply <strong>STOP</strong> anytime to opt out or <strong>HELP</strong> for help.</span>
+        </p>
+        <p class="optin__call">Questions? Call us at <a href={SITE.phoneHref}>{SITE.phone}</a>.</p>
+      </div>
+
+      <!-- Right: the form -->
+      <div class="optin__card">
+        <h2>Sign up for texts</h2>
+        <p>Fill out your info and check the box for the messages you'd like to receive.</p>
+        <OptInForm client:visible endpoint={endpoint} config={SITE.gravityForms.optIn} businessName={SITE.name} />
+      </div>
     </div>
   </section>
 </MainLayout>
 
 <style>
-  .optin { width: min(640px, 100% - 2.5rem); margin-inline: auto; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+  .optin { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+
+  /* Left column */
+  .optin__logo { margin-bottom: 1.6rem; }
+  .optin__info h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin: 0 0 0.6rem; }
+  .optin__info .lead { margin-bottom: 1.8rem; }
+  .optin__perks { list-style: none; margin: 0 0 1.8rem; padding: 0; display: grid; gap: 1rem; }
+  .optin__perks li { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .optin__perk-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fdebe2; color: var(--orange-dark); }
+  .optin__perks strong { display: block; color: var(--navy); font-size: 1.05rem; }
+  .optin__perks p { margin: 0.15rem 0 0; color: var(--muted); }
+  .optin__note { display: flex; gap: 0.6rem; align-items: flex-start; padding: 1rem 1.2rem; border-radius: 14px; background: var(--sky); color: var(--navy); font-size: 0.95rem; margin: 0 0 1rem; }
+  .optin__note :global(svg) { flex: none; margin-top: 2px; color: var(--blue); }
+  .optin__call { color: var(--muted); margin: 0; }
+  .optin__call a { font-weight: 800; }
+
+  /* Right column: form card */
+  .optin__card { position: sticky; top: 104px; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 26px; background: var(--white); border: 1px solid var(--line); border-top: 8px solid var(--orange); box-shadow: var(--shadow); }
+  .optin__card h2 { font-size: 1.8rem; margin: 0 0 0.3rem; }
+  .optin__card > p { color: var(--muted); margin: 0 0 1.4rem; }
+
+  @media (max-width: 900px) {
+    .optin { grid-template-columns: 1fr; }
+    .optin__card { position: static; }
+  }
 </style>

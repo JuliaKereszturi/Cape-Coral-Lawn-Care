@@ -13,17 +13,22 @@ import CtaBand from '../components/CtaBand.astro';
 import QuoteModal from '../components/QuoteModal.astro';
 import { SITE } from '../config/site.js';
 import { baseGraph } from '../lib/schema.js';
+import { seoFor } from '../data/seo.js';
 
 // footerForm: the free-quote form section above the footer. Set footerForm={false} to hide it on a page.
 const { title = SITE.name, description = SITE.description, image, type, noindex = false, pageSchema = [], footerForm = true } = Astro.props;
-const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+// Original-site titles and descriptions (src/data/seo.js) win over the page's own, so rankings carry over
+const seo = seoFor(Astro.url.pathname);
+const pageTitle = seo?.title || title;
+const pageDescription = seo?.description || description;
+const fullTitle = pageTitle.includes(SITE.name) ? pageTitle : `${pageTitle} | ${SITE.name}`;
 const graph = [...baseGraph(), ...[pageSchema].flat().filter(Boolean)];
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={fullTitle} description={description} image={image} type={type} noindex={noindex} graph={graph} />
+    <BaseHead title={fullTitle} description={pageDescription} image={image} type={type} noindex={noindex} graph={graph} />
     <TrackingHead />
     <slot name="head" />
   </head>
