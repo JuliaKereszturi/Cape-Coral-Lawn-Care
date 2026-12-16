@@ -1,109 +1,90 @@
-// ─────────────────────────────────────────────────────────────
-// SMS opt-in form for /opt-in/ (React island).
-// Sends to its own Gravity Form (SITE.gravityForms.optIn).
-// In WordPress, each consent box is either a Checkbox field with ONE choice (value "Yes"),
-// or a Consent field. Set consentType in SITE.gravityForms.optIn to match.
-// Neither box is pre-checked, and consent is never required to buy.
-// ─────────────────────────────────────────────────────────────
-import { useId, useState } from "react";
-import { formatPhone, validate, nameValue, submitToGravityForms } from "./LeadForm.jsx";
-import "./LeadForm.css";
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import OptInForm from '../components/OptInForm.jsx';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site.js';
 
-const REQUIRED = ["name", "phone", "email"];
+// Where the form sends entries. Uses the Vercel/.env setting if there is one,
+// otherwise falls back to the WordPress address in site.js.
+const endpoint =
+  import.meta.env.PUBLIC_WORDPRESS_GRAPHQL_URL ||
+  import.meta.env.PUBLIC_WORDPRESS_API_URL ||
+  `${SITE.wpUrl}/graphql`;
 
-// ── Consent wording (must match the approved text WORD FOR WORD) ──
-const MARKETING_CONSENT =
-  "By submitting this form and signing up for text messages, you consent to receive recurring marketing SMS and MMS messages from Cape Coral Lawn Care at the mobile number provided, including messages sent using an automatic telephone dialing system or other automated technology. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for assistance.";
-const ALERTS_CONSENT =
-  "By submitting this form and signing up for text messages, you consent to receive recurring account alerts SMS and MMS messages from Cape Coral Lawn Care at the mobile number provided, including messages sent using an automatic telephone dialing system or other automated technology. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for assistance.";
+const perks = [
+  { icon: 'calendar', title: 'Appointment reminders', text: 'Know when your crew is on the way.' },
+  { icon: 'clock', title: 'Service updates', text: 'Weather delays and schedule changes, right to your phone.' },
+  { icon: 'leaf', title: 'Lawn tips', text: 'Seasonal advice for Southwest Florida yards.' },
+  { icon: 'star', title: 'Special offers', text: 'Be the first to hear about deals and promotions.' },
+];
+---
 
-// "View our Terms of Service | Privacy Policy | Mobile Terms"
-const LINKS = (
-  <>
-    View our <a href="/terms-of-service/">Terms of Service</a> | <a href="/privacy-policy/">Privacy Policy</a> |{" "}
-    <a href="/mobile-terms/">Mobile Terms</a>
-  </>
-);
+<MainLayout footerForm={false} title="Opt-In" description="Sign up for text updates from Cape Coral Lawn Care: appointment reminders, service updates, tips and offers.">
+  <PageHero photo="header-opt-in" title="Opt In To Stay Up To Date!" crumbs={[{ label: 'Opt-In' }]} showCta={false} />
 
-export default function OptInForm({ endpoint = "", config, businessName = "Cape Coral Lawn Care" }) {
-  const uid = useId();
-  const F = config.fields;
-  const [data, setData] = useState({ name: "", phone: "", email: "", marketing: false, alerts: false, cclc_hp: "" });
-  const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle");
-  const [alert, setAlert] = useState("");
-  const sending = status === "sending";
+  <section class="section">
+    <div class="container optin">
+      <!-- Left: logo + why sign up -->
+      <div class="optin__info">
+        <div class="optin__logo"><Logo height={96} /></div>
+        <h2>Stay in the loop by text</h2>
+        <p class="lead">
+          Sign up for text messages from {SITE.name} and get the updates that matter for your yard, without having to
+          check your email or call the office.
+        </p>
 
-  const onChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    const next = type === "checkbox" ? checked : name === "phone" ? formatPhone(value) : value;
-    setData((d) => ({ ...d, [name]: next }));
-    if (errors[name] || errors.consent) setErrors((er) => ({ ...er, [name]: undefined, consent: undefined }));
-  };
+        <ul class="optin__perks">
+          {perks.map((p) => (
+            <li>
+              <span class="optin__perk-icon"><Icon name={p.icon} size={22} /></span>
+              <div><strong>{p.title}</strong><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
 
-  async function onSubmit(e) {
-    e.preventDefault();
-    const found = Object.fromEntries(REQUIRED.map((k) => [k, validate(k, data[k])]).filter(([, v]) => v));
-    if (!data.marketing && !data.alerts) found.consent = "Please check at least one box to sign up for texts.";
-    setErrors(found);
-    if (Object.keys(found).length) return;
-    if (data.cclc_hp) { window.location.href = "/thankyou/"; return; }
-    if (!endpoint) { setAlert("This form isn't connected yet."); setStatus("error"); return; }
-
-    setStatus("sending");
-    // Consent fields: config.consentType = "checkbox" (GF Checkbox field with one choice) or "consent" (GF Consent field)
-    const box = (id, on) => {
-      if (!on) return [];
-      if (config.consentType === "consent") return [{ id, value: "1" }];
-      return [{ id, checkboxValues: [{ inputId: Number(`${id}.1`), value: config.checkboxValue || "Yes" }] }];
-    };
-    try {
-      await submitToGravityForms(endpoint, config.formId, [
-        { id: F.name, ...nameValue(data.name, config.nameMode) },
-        { id: F.phone, value: formatPhone(data.phone) },
-        { id: F.email, emailValues: { value: data.email.trim() } },
-        ...box(F.marketingConsent, data.marketing),
-        ...box(F.alertsConsent, data.alerts),
-      ]);
-      window.location.href = "/thankyou/?optin=1";
-    } catch (err) {
-      console.error("[OptInForm]", err);
-      setAlert(err?.message ? `Sorry, that didn't go through: ${err.message}` : "Sorry, that didn't go through. Please try again.");
-      setStatus("error");
-    }
-  }
-
-  const input = (name, props) => (
-    <input id={`${uid}-${name}`} name={name} value={data[name]} onChange={onChange} disabled={sending} aria-invalid={errors[name] ? true : undefined} {...props} />
-  );
-
-  return (
-    <form className="form lead-form" onSubmit={onSubmit} noValidate>
-      <label htmlFor={`${uid}-name`}>Name{input("name", { type: "text", autoComplete: "name", placeholder: "First Last" })}{errors.name && <span className="lead-form__err">{errors.name}</span>}</label>
-      <div className="form-row">
-        <label htmlFor={`${uid}-phone`}>Phone{input("phone", { type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "(239) 555-1234" })}{errors.phone && <span className="lead-form__err">{errors.phone}</span>}</label>
-        <label htmlFor={`${uid}-email`}>Email{input("email", { type: "email", autoComplete: "email", placeholder: "you@example.com" })}{errors.email && <span className="lead-form__err">{errors.email}</span>}</label>
+        <p class="optin__note">
+          <Icon name="check" size={18} />
+          <span>Message frequency varies. Reply <strong>STOP</strong> to opt out and <strong>HELP</strong> for assistance.</span>
+        </p>
+        <p class="optin__call">Questions? Call us at <a href={SITE.phoneHref}>{SITE.phone}</a>.</p>
       </div>
 
-      <label className="consent">
-        <input type="checkbox" name="marketing" checked={data.marketing} onChange={onChange} disabled={sending} />
-        <span>
-          <strong>Consent</strong>
-          {MARKETING_CONSENT} {LINKS}
-        </span>
-      </label>
-      <label className="consent">
-        <input type="checkbox" name="alerts" checked={data.alerts} onChange={onChange} disabled={sending} />
-        <span>
-          <strong>Consent</strong>
-          {ALERTS_CONSENT} {LINKS}
-        </span>
-      </label>
-      {errors.consent && <span className="lead-form__err">{errors.consent}</span>}
+      <!-- Right: the form -->
+      <div class="optin__card">
+        <h2>Sign up for texts</h2>
+        <p>Fill out your info and check the box for the messages you'd like to receive.</p>
+        <OptInForm client:visible endpoint={endpoint} config={SITE.gravityForms.optIn} businessName={SITE.name} />
+      </div>
+    </div>
+  </section>
+</MainLayout>
 
-      <div className="lead-form__hp" aria-hidden="true"><label>Leave empty<input name="cclc_hp" tabIndex={-1} autoComplete="new-password" value={data.cclc_hp} onChange={onChange} /></label></div>
-      {status === "error" && <p className="lead-form__alert" role="alert">{alert}</p>}
-      <button type="submit" className="btn btn--blue btn--block lead-form__submit" disabled={sending}>{sending ? "Sending…" : "Submit"}</button>
-    </form>
-  );
-}
+<style>
+  .optin { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+
+  /* Left column */
+  .optin__logo { margin-bottom: 1.6rem; }
+  .optin__info h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin: 0 0 0.6rem; }
+  .optin__info .lead { margin-bottom: 1.8rem; }
+  .optin__perks { list-style: none; margin: 0 0 1.8rem; padding: 0; display: grid; gap: 1rem; }
+  .optin__perks li { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .optin__perk-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fdebe2; color: var(--orange-dark); }
+  .optin__perks strong { display: block; color: var(--navy); font-size: 1.05rem; }
+  .optin__perks p { margin: 0.15rem 0 0; color: var(--muted); }
+  .optin__note { display: flex; gap: 0.6rem; align-items: flex-start; padding: 1rem 1.2rem; border-radius: 14px; background: var(--sky); color: var(--navy); font-size: 0.95rem; margin: 0 0 1rem; }
+  .optin__note :global(svg) { flex: none; margin-top: 2px; color: var(--blue); }
+  .optin__call { color: var(--muted); margin: 0; }
+  .optin__call a { font-weight: 800; }
+
+  /* Right column: form card */
+  .optin__card { position: sticky; top: 104px; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 26px; background: var(--white); border: 1px solid var(--line); border-top: 8px solid var(--orange); box-shadow: var(--shadow); }
+  .optin__card h2 { font-size: 1.8rem; margin: 0 0 0.3rem; }
+  .optin__card > p { color: var(--muted); margin: 0 0 1.4rem; }
+
+  @media (max-width: 900px) {
+    .optin { grid-template-columns: 1fr; }
+    .optin__card { position: static; }
+  }
+</style>
