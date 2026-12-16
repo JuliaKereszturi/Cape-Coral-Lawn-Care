@@ -1,12 +1,15 @@
 ---
 // Photo slot. Drop a picture into src/assets/images/ named after `name`
-// (e.g. name="hero" → hero.jpg, hero.png, hero.webp or hero.avif) and it shows up,
+// (e.g. name="hero" → hero.jpg, Hero.JPG, hero.png, hero.webp or hero.avif) and it shows up,
 // optimized and resized. Until then a labeled placeholder shows instead.
-//   <Photo name="hero" alt="Freshly mowed lawn in Cape Coral" label="Hero photo" ratio="5 / 4" />
+// Capital letters don't matter, and name="hero.jpg" works the same as name="hero".
+//
+//   name     one file name, or a list to try in order: ['header-pricing', 'header']
+//   optional true = show nothing at all (no placeholder) when the photo isn't there yet
 import { Image } from 'astro:assets';
 
 const {
-  name,
+  name = '',
   alt = '',
   label = 'Photo',
   ratio = '4 / 3',
@@ -14,11 +17,15 @@ const {
   sizes = '(max-width: 760px) 100vw, 50vw',
   eager = false,
   tone = 'sky', // sky | green | sand | dark
+  optional = false,
 } = Astro.props;
 
-const files = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp,avif}', { eager: true });
-const match = Object.entries(files).find(([path]) => path.split('/').pop().replace(/\.[^.]+$/, '') === name);
-const src = match?.[1]?.default;
+const files = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager: true });
+const base = (s) => String(s).split('/').pop().replace(/\.(jpe?g|png|webp|avif)$/i, '').toLowerCase();
+const names = [name].flat().filter(Boolean);
+const find = (n) => Object.entries(files).find(([path]) => base(path) === base(n))?.[1]?.default ?? null;
+const src = names.map(find).find(Boolean);
+const wanted = base(names[0] || 'photo');
 ---
 
 {src ? (
@@ -32,12 +39,12 @@ const src = match?.[1]?.default;
     fetchpriority={eager ? 'high' : 'auto'}
     style={`aspect-ratio: ${ratio};`}
   />
-) : (
+) : !optional && (
   <div class:list={['photo', 'photo--empty', `photo--${tone}`, className]} style={`aspect-ratio: ${ratio};`} role="img" aria-label={alt || label}>
     <span>
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>
       {label}
-      <small>src/assets/images/{name}.jpg</small>
+      <small>src/assets/images/{wanted}.jpg</small>
     </span>
   </div>
 )}

@@ -61,16 +61,22 @@ export const SITE = {
         alertsConsent: 6,
       },
       nameMode: "split", // Name field with First + Last
-      consentType: "consent", // "checkbox" = Checkboxes fields · "consent" = Consent fields
-      consentType: "consent", // must match the checkbox choice's value in Gravity Forms
+      consentType: "checkbox", // "checkbox" = Checkboxes fields · "consent" = Consent fields
+      checkboxValue: "Yes", // must match the checkbox choice's value in Gravity Forms
     },
   },
 
-  // ── Ad tracking. Leave the Vercel variables empty and nothing loads. ──
+  // ── Tracking ─────────────────────────────────────────────────
+  // Google Tag Manager + the Google Ads tag load on every page.
+  // The Google Ads lead conversion fires ONLY on /thankyou/ after a real quote request.
+  // A Vercel environment variable with the same name overrides the value here.
+  // To switch one off, set it to "".
   tracking: {
-    googleAdsId: env.PUBLIC_GOOGLE_ADS_ID || "",
-    googleAdsConversion: env.PUBLIC_GOOGLE_ADS_CONVERSION || "",
-    metaPixelId: env.PUBLIC_META_PIXEL_ID || "",
+    gtmId: env.PUBLIC_GTM_ID || "GTM-PH54R5X",
+    googleAdsId: env.PUBLIC_GOOGLE_ADS_ID || "AW-11145254205",
+    googleAdsConversion:
+      env.PUBLIC_GOOGLE_ADS_CONVERSION || "AW-11145254205/kVQFCPT00u8YEL2qvMIp",
+    metaPixelId: env.PUBLIC_META_PIXEL_ID || "", // Meta (Facebook) Pixel ID, if you add one later
   },
 };
 

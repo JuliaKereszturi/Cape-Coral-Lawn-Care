@@ -1,0 +1,53 @@
+---
+// Background photo for any dark section.
+// Put it as the FIRST thing inside a <section>. If a matching photo exists in
+// src/assets/images/, it fills the section. If no photo exists, it renders nothing
+// and the section keeps its normal look.
+//
+//   <section class="cta-band">
+//     <BgPhoto names={['bg-quote', 'background']} />
+//     ...content...
+//   </section>
+//
+// names: file names to try, in order (no extension, capitals don't matter).
+// strength:
+//   'none'   (default) the photo exactly as it is, nothing added on top
+//   'dark'   a plain dark layer over the photo, no color (if text is hard to read)
+//   'light'  the navy → sunset brand gradient, see-through
+//   'strong' the navy → sunset brand gradient, mostly solid
+import { Image } from 'astro:assets';
+
+const { names = ['background'], strength = 'none', eager = false } = Astro.props;
+
+const files = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager: true });
+const base = (s) => String(s).split('/').pop().replace(/\.(jpe?g|png|webp|avif)$/i, '').toLowerCase();
+const find = (n) => Object.entries(files).find(([path]) => base(path) === base(n))?.[1]?.default ?? null;
+const src = [names].flat().filter(Boolean).map(find).find(Boolean);
+---
+
+{src && (
+  <div class:list={['bgphoto', `bgphoto--${strength}`]} aria-hidden="true">
+    <Image class="bgphoto__img" src={src} alt="" widths={[800, 1280, 1920]} sizes="100vw" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+    {strength !== 'none' && <span class="bgphoto__tint"></span>}
+  </div>
+)}
+
+<style>
+  .bgphoto { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #0f1d33; }
+  .bgphoto__img { width: 100%; height: 100%; object-fit: cover; }
+
+  .bgphoto__tint { position: absolute; inset: 0; }
+  /* Plain dark layer, no color. Raise 0.35 for darker, lower it for lighter. */
+  .bgphoto--dark .bgphoto__tint { background: rgba(10, 20, 35, 0.35); }
+  /* Brand gradient options (only used where strength="light" or "strong") */
+  .bgphoto--light .bgphoto__tint {
+    background: linear-gradient(110deg, rgba(22, 58, 92, 0.85) 0%, rgba(43, 74, 107, 0.7) 45%, rgba(138, 75, 44, 0.6) 85%, rgba(179, 89, 44, 0.55) 100%);
+  }
+  .bgphoto--strong .bgphoto__tint {
+    background: linear-gradient(110deg, rgba(22, 58, 92, 0.94) 0%, rgba(43, 74, 107, 0.86) 45%, rgba(138, 75, 44, 0.78) 85%, rgba(179, 89, 44, 0.74) 100%);
+  }
+
+  /* Everything after the photo sits on top of it */
+  :global(*:has(> .bgphoto)) { position: relative; isolation: isolate; }
+  :global(:where(.bgphoto ~ *)) { position: relative; z-index: 1; }
+</style>

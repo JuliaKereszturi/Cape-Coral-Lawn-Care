@@ -1,11 +1,21 @@
 ---
-// Base ad tracking only (SOP §9.1): Google Ads gtag.js config + Meta Pixel PageView.
+// Base tracking only (SOP §9.1): Google Tag Manager, Google Ads gtag.js config + Meta Pixel PageView.
 // Lead conversions are NOT fired here; they fire only on /thankyou/.
 // IDs come from Vercel environment variables (see src/config/site.js). Empty = nothing loads.
 import { SITE } from '../config/site.js';
 
-const { googleAdsId, metaPixelId } = SITE.tracking;
+const { gtmId, googleAdsId, metaPixelId } = SITE.tracking;
 ---
+
+{gtmId && (
+  <script is:inline define:vars={{ gtmId }}>
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer',gtmId);
+  </script>
+)}
 
 {googleAdsId && (
   <>

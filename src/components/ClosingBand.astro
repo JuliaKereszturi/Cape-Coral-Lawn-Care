@@ -1,11 +1,13 @@
 ---
 // Short closing call-to-action (used on pages that already show a form).
 import Icon from './Icon.astro';
+import BgPhoto from './BgPhoto.astro';
 import { SITE } from '../config/site.js';
 const { title = 'Get a free quote today', text = "Cape Coral's local lawn experts: fast, friendly and fairly priced." } = Astro.props;
 ---
 
 <section class="closing">
+  <BgPhoto names={['bg-closing', 'background']} />
   <div class="container closing__inner">
     <div>
       <h2>{title}</h2>

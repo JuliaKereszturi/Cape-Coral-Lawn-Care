@@ -12,7 +12,7 @@ import { SERVICES, getService } from '../data/services.js';
 import { LOCATIONS } from '../data/locations.js';
 import { HOME_FAQS, VALUES } from '../data/home.js';
 import { faqSchema } from '../lib/schema.js';
-
+import BgPhoto from '../components/BgPhoto.astro';
 const valueIcons = ['pin', 'star', 'user', 'calendar'];
 
 // Three photo cards. photo = file name in src/assets/images/
@@ -127,6 +127,7 @@ const instagram = SITE.socials.find((s) => s.label === 'Instagram');
 
   <!-- RECENT WORK -->
   <section class="section work" id="work">
+  <BgPhoto names={['bg-work', 'background']} strength="strong" />
     <div class="container">
       <div class="head-row">
         <div class="section-head">

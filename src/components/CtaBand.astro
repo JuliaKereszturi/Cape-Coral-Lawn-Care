@@ -2,6 +2,7 @@
 // Closing "free quote" section with the form (SOP ConsultSection).
 import QuoteForm from './QuoteForm.astro';
 import Icon from './Icon.astro';
+import BgPhoto from './BgPhoto.astro';
 import { SITE } from '../config/site.js';
 
 const {
@@ -9,10 +10,12 @@ const {
   title = "Get a free quote from Cape Coral's lawn experts",
   text = "Tell us what your yard needs and we'll send a custom quote or expert advice. Fast, friendly and local.",
   defaultService = '',
+  photo, // optional: a background photo just for this band (falls back to bg-quote.jpg, then background.jpg)
 } = Astro.props;
 ---
 
 <section class="cta-band" id={id}>
+  <BgPhoto names={[photo, 'bg-quote', 'background']} />
   <div class="container cta-band__inner">
     <div class="cta-band__copy">
       <span class="eyebrow">Free quote · No obligation</span>
