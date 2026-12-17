@@ -1,0 +1,77 @@
+---
+// "Meet the Owner" section. Drop it on any page with <OwnerSection />.
+// Photo: put the owner's photo in src/assets/images/ named owner.jpg
+// (or Joseph-Delfgauw.jpg). A vertical head-and-shoulders photo looks best.
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site.js';
+
+const {
+  name = 'Joseph Delfgauw',
+  role = 'Owner, Cape Coral Lawn Care',
+  photo = ['CCLC-Joe', 'owner'],  tone = 'cream',
+} = Astro.props;
+const first = name.split(' ')[0];
+---
+
+<section class={`section owner owner--${tone}`}>
+  <div class="container owner__grid">
+    <div class="owner__media">
+      <div class="owner__photo">
+        <Photo name={photo} alt={`${name}, ${role}`} label="Owner photo (CCLC-Joe.jpg)" ratio="4 / 5" tone="sand" sizes="(max-width: 900px) 90vw, 420px" />
+      </div>
+      <div class="owner__tag">
+        <strong>{name}</strong>
+        <span>{role}</span>
+      </div>
+    </div>
+
+    <div class="owner__text">
+      <span class="eyebrow">Meet the owner</span>
+      <h2>A local owner who answers for every yard</h2>
+      <p class="lead">
+        {name} started Cape Coral Lawn Care with a simple goal: give his neighbors lawn care that is affordable, honest
+        and dependable.
+      </p>
+      <p>
+        {first} knows Southwest Florida yards take more than a quick mow. The heat, the rainy season and the sandy soil
+        all call for a crew that shows up on schedule and pays attention to the details. That's the standard he sets
+        for every property his team cares for.
+      </p>
+      <p>
+        He also believes good work starts with treating people right. Cape Coral Lawn Care pays fair wages and offers
+        ownership opportunities, so the crew on your lawn has a real stake in how it turns out.
+      </p>
+
+      <div class="owner__actions">
+        <a class="btn btn--orange" href="/contact/">Get a free quote</a>
+        <a class="btn btn--outline" href={SITE.phoneHref}><Icon name="phone" size={18} /> {SITE.phone}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .owner--cream { background: #fbf4ee; }
+  .owner--white { background: var(--white); }
+  .owner__grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+
+  .owner__media { position: relative; max-width: 440px; width: 100%; justify-self: center; }
+  .owner__photo { border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); border-bottom: 8px solid var(--orange); }
+  .owner__tag {
+    position: absolute; left: 50%; bottom: -1.4rem; transform: translateX(-50%);
+    display: grid; text-align: center; white-space: nowrap;
+    padding: 0.8rem 1.5rem; border-radius: 16px; background: var(--navy); color: #fff; box-shadow: var(--shadow);
+  }
+  .owner__tag strong { font-size: 1.1rem; }
+  .owner__tag span { font-size: 0.85rem; opacity: 0.85; }
+
+  .owner__text h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin: 0.3rem 0 0.8rem; }
+  .owner__actions { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .owner__actions .btn { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+  @media (max-width: 900px) {
+    .owner__grid { grid-template-columns: 1fr; }
+    .owner__media { margin-bottom: 1.6rem; }
+  }
+</style>

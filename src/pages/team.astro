@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import { VALUES } from '../data/home.js';
 import { SITE } from '../config/site.js';
+import OwnerSection from '../components/OwnerSection.astro';
 
 // The crew. Photos live in src/assets/images/.
 // photo = the file name WITHOUT .jpg/.jpeg/.png at the end.
@@ -60,7 +61,7 @@ const CREW = [
       </div>
     </div>
   </section>
-
+<OwnerSection />
   <!-- Meet the crew -->
   <section class="section section--sky">
     <div class="container">
